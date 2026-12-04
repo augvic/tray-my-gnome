@@ -1,0 +1,4 @@
+[submodule "fractal-component-architecture"]
+	path = fractal-component-architecture
+	url = https://github.com/augvic/fractal-component-architecture.git
+	branch = main

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output (make build / make pack)
+build/
+dist/
+*.shell-extension.zip
+
+# Compiled GSettings schemas are generated at build time
+gschemas.compiled
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Screen recordings / scratch media
+*.mp4
+*.webm
+*.mkv
+
+# Claude Code local settings
+.claude/settings.local.json

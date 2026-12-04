@@ -1,0 +1,24 @@
+/* Padding, radius and spacing are set inline from the settings; only states live here. */
+.tray-my-gnome-icon {
+    transition-duration: 100ms;
+}
+
+.tray-my-gnome-icon.tray-my-gnome-highlight:hover,
+.tray-my-gnome-icon.tray-my-gnome-highlight:focus {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.tray-my-gnome-icon.tray-my-gnome-highlight:active,
+.tray-my-gnome-icon.tray-my-gnome-highlight:checked {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* "Highlight on hover" turned off: other top bar buttons lose the theme's hover/pressed shading too. */
+#panel .panel-button.tray-my-gnome-no-highlight:hover,
+#panel .panel-button.tray-my-gnome-no-highlight:focus,
+#panel .panel-button.tray-my-gnome-no-highlight:active,
+#panel .panel-button.tray-my-gnome-no-highlight:checked,
+#panel .panel-button.tray-my-gnome-no-highlight:active:hover,
+#panel .panel-button.tray-my-gnome-no-highlight:checked:hover {
+    box-shadow: inset 0 0 0 100px transparent;
+}

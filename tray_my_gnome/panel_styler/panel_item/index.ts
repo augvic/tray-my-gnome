@@ -1,0 +1,392 @@
+import type Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import St from 'gi://St';
+
+import { NEUTRAL_COLORS, type ColorFilter, type ColorStyle } from '../../color_filter/index.js';
+import { DEFAULT_STYLE, type IconStyle } from '../../configuration/index.js';
+import type { IconPreview } from '../../status_notifier_watcher/index.js';
+
+/**
+ * button: a whole top bar button (another extension, the clock…), whose
+ * side padding is its "-natural-hpadding"; indicator: one icon inside the
+ * system menu button (network, volume, power…).
+ */
+export type PanelItemKind = 'button' | 'indicator';
+
+/** How every top bar button's hover highlight looks (the General settings). */
+export interface PanelFrame {
+    readonly radius: number;
+    readonly highlight: boolean;
+}
+
+const NO_HIGHLIGHT_CLASS = 'tray-my-gnome-no-highlight';
+/** Lets the new padding be laid out before measuring again. */
+const ALIGN_DELAY_MS = 80;
+/** Each round moves the content by the measured error; this many always settle it. */
+const MAX_ALIGN_ROUNDS = 6;
+
+/**
+ * PanelItem — an icon in the top bar that belongs to the shell or to
+ * another extension. Changes only what the user asked for, remembers
+ * how it was, and puts everything back when released.
+ */
+export class PanelItem {
+    private readonly originalStyle: string | null;
+    private readonly originalOpacity: number;
+    private readonly iconSizes = new Map<St.Icon, number>();
+    /** Icons at the edges whose own side padding we removed, with their inline style before. */
+    private readonly edgeIcons = new Map<St.Icon, string | null>();
+    /** The side padding we set so the picture sits exactly "padding" pixels from the edge (null: the owner's). */
+    private sidePadding: number | null = null;
+    private alignRounds = 0;
+    private alignSource = 0;
+    private readonly hooks = new Map<Clutter.Actor, number>();
+    private style: Partial<IconStyle> = {};
+    private frame: PanelFrame | null = null;
+    private hidden = false;
+    /** Whether the owner wants the icon visible (tracked while we keep it hidden). */
+    private ownerVisible: boolean;
+    private visibilityId = 0;
+    private reapplySource = 0;
+    private released = false;
+
+    constructor(
+        readonly key: string,
+        private name: string,
+        readonly actor: St.Widget,
+        private readonly kind: PanelItemKind,
+        /** Whether the user can configure it (false: only the General frame settings reach it). */
+        readonly listed: boolean,
+        private readonly colors: ColorFilter,
+    ) {
+        this.originalStyle = actor.get_style();
+        this.originalOpacity = this.content()?.opacity ?? 255;
+        this.ownerVisible = actor.visible;
+        this.visibilityId = actor.connect('notify::visible', () => this.onVisibilityChanged());
+        // Its owner (e.g. a disabled extension) may destroy it at any time: there is nothing to restore then.
+        actor.connect('destroy', () => {
+            this.released = true;
+            this.stopTimers();
+            this.hooks.clear();
+            this.iconSizes.clear();
+            this.edgeIcons.clear();
+        });
+    }
+
+    /** How the preferences list it (in the interface language). */
+    get title(): string {
+        return this.name;
+    }
+
+    /** Takes a new name (e.g. in another interface language) without touching the icon itself. */
+    rename(title: string): void {
+        this.name = title;
+    }
+
+    get alive(): boolean {
+        return !this.released;
+    }
+
+    /** Whether the owner shows it (so it is worth listing in the preferences). */
+    get shownByOwner(): boolean {
+        return this.hidden ? this.ownerVisible : this.actor.visible;
+    }
+
+    get preview(): IconPreview | null {
+        const icon = this.icons()[0];
+        const gicon = icon?.gicon ?? null;
+        if (gicon instanceof Gio.ThemedIcon) {
+            const name = gicon.get_names()[0];
+            return name ? { kind: 'name', name } : null;
+        }
+        if (gicon instanceof Gio.FileIcon) {
+            const path = gicon.get_file().get_path();
+            return path ? { kind: 'file', path } : null;
+        }
+        return null;
+    }
+
+    apply(style: Partial<IconStyle>, hidden: boolean, frame: PanelFrame | null): void {
+        if (this.released)
+            return;
+        this.style = style;
+        this.frame = frame;
+        this.applyInlineStyle();
+        this.applyHighlight();
+        this.applyIconSize();
+        this.applyColors();
+        this.applyHidden(hidden);
+        this.hookDescendants();
+        this.alignRounds = 0;
+        this.scheduleAlign();
+    }
+
+    release(): void {
+        if (this.released)
+            return;
+        this.released = true;
+        this.stopTimers();
+        for (const [actor, id] of this.hooks)
+            actor.disconnect(id);
+        this.hooks.clear();
+        this.actor.disconnect(this.visibilityId);
+        this.actor.set_style(this.originalStyle);
+        this.actor.remove_style_class_name(NO_HIGHLIGHT_CLASS);
+        this.actor.queue_relayout();
+        for (const [icon, size] of this.iconSizes)
+            icon.icon_size = size;
+        this.iconSizes.clear();
+        for (const [icon, style] of this.edgeIcons)
+            icon.set_style(style);
+        this.edgeIcons.clear();
+        const content = this.content();
+        if (content) {
+            content.opacity = this.originalOpacity;
+            this.colors.clear(content);
+        }
+        if (this.hidden)
+            this.actor.visible = this.ownerVisible;
+    }
+
+    /**
+     * The owner's inline style, plus the corner radius and side padding we
+     * set. The theme's transparent side borders go too: like the tray's own
+     * icons, the frame's sides are then only the padding.
+     */
+    private applyInlineStyle(): void {
+        const padding = this.sidePadding;
+        const extra: string[] = [];
+        if (this.frame && this.kind === 'button')
+            extra.push(`border-left-width: 0px; border-right-width: 0px; border-radius: ${this.frame.radius}px;`);
+        if (padding !== null) {
+            extra.push(this.kind === 'button'
+                ? `-natural-hpadding: ${padding}px; -minimum-hpadding: ${padding}px;`
+                : `padding-left: ${padding}px; padding-right: ${padding}px;`);
+        }
+        const style = `${this.originalStyle ?? ''} ${extra.join(' ')}`.trim();
+        const next = style === '' ? null : style;
+        if (this.actor.get_style() === next)
+            return;
+        this.actor.set_style(next);
+        // Panel buttons read their side padding when the style changes, but the
+        // shell does not lay them out again for it: ask for that explicitly.
+        this.actor.queue_relayout();
+    }
+
+    /** How far the picture should be from each side: what the user set, otherwise the tray icons' default. */
+    private targetInset(): number {
+        return this.style.paddingHorizontal ?? DEFAULT_STYLE.paddingHorizontal;
+    }
+
+    private scheduleAlign(): void {
+        if (this.alignSource || this.released)
+            return;
+        this.alignSource = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ALIGN_DELAY_MS, () => {
+            this.alignSource = 0;
+            this.align();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    /**
+     * Owners draw their content with their own margins (icon padding, the
+     * theme's button padding…), so the picture's real distance from the
+     * edge is measured and the side padding corrected until it matches.
+     */
+    private align(): void {
+        if (this.released || !this.actor.visible || !this.actor.mapped || this.actor.width <= 0)
+            return;
+        // Colored pills (screen recording…) keep their shape unless the user sets a padding for them.
+        if (this.kind === 'button' && !this.frame && this.style.paddingHorizontal === undefined)
+            return;
+        this.trimEdgeIcons();
+        const inset = this.measureInset();
+        if (inset === null)
+            return;
+        const delta = this.targetInset() - inset;
+        if (Math.abs(delta) < 1 || this.alignRounds >= MAX_ALIGN_ROUNDS)
+            return;
+        const current = this.sidePadding ?? this.ownerPadding();
+        const next = Math.max(0, Math.round(current + delta));
+        if (next === this.sidePadding)
+            return;
+        this.sidePadding = next;
+        this.alignRounds++;
+        this.applyInlineStyle();
+        this.scheduleAlign();
+    }
+
+    private ownerPadding(): number {
+        const node = this.actor.get_theme_node();
+        return this.kind === 'button' ? node.get_length('-natural-hpadding') : node.get_padding(St.Side.LEFT);
+    }
+
+    /** Distance from the left edge of the frame to the first thing drawn in it, or null if nothing is. */
+    private measureInset(): number | null {
+        const [frameX] = this.actor.get_transformed_position();
+        let first = Number.POSITIVE_INFINITY;
+        for (const leaf of this.leaves()) {
+            const [x] = leaf.get_transformed_position();
+            first = Math.min(first, x);
+        }
+        return Number.isFinite(first) && Number.isFinite(frameX) ? first - frameX : null;
+    }
+
+    /** The visible pieces that draw something: icons, labels and childless actors with a size. */
+    private leaves(): Clutter.Actor[] {
+        const found: Clutter.Actor[] = [];
+        const visit = (actor: Clutter.Actor): void => {
+            for (const child of actor.get_children()) {
+                if (!child.visible || !child.mapped || child.width <= 0)
+                    continue;
+                const children = child.get_children().filter(grandchild => grandchild.visible);
+                if (child instanceof St.Icon || child instanceof St.Label || children.length === 0)
+                    found.push(child);
+                else
+                    visit(child);
+            }
+        };
+        visit(this.actor);
+        return found;
+    }
+
+    /**
+     * Panel icons carry their own side padding, which would keep the
+     * picture farther from the edge than asked: it is removed on the
+     * outer side of the first and last icon (the spacing between icons
+     * inside the button stays the owner's).
+     */
+    private trimEdgeIcons(): void {
+        const leaves = this.leaves().sort((a, b) => a.get_transformed_position()[0] - b.get_transformed_position()[0]);
+        const first = leaves[0];
+        const last = leaves[leaves.length - 1];
+        for (const [leaf, side] of [[first, 'left'], [last, 'right']] as const) {
+            if (!(leaf instanceof St.Icon))
+                continue;
+            const padding = leaf.get_theme_node().get_padding(side === 'left' ? St.Side.LEFT : St.Side.RIGHT);
+            if (padding <= 0)
+                continue;
+            if (!this.edgeIcons.has(leaf))
+                this.edgeIcons.set(leaf, leaf.get_style());
+            leaf.set_style(`${leaf.get_style() ?? ''} padding-${side}: 0px;`.trim());
+        }
+    }
+
+    private stopTimers(): void {
+        if (this.reapplySource)
+            GLib.source_remove(this.reapplySource);
+        if (this.alignSource)
+            GLib.source_remove(this.alignSource);
+        this.reapplySource = 0;
+        this.alignSource = 0;
+    }
+
+    private applyHighlight(): void {
+        if (this.frame && this.kind === 'button' && !this.frame.highlight)
+            this.actor.add_style_class_name(NO_HIGHLIGHT_CLASS);
+        else
+            this.actor.remove_style_class_name(NO_HIGHLIGHT_CLASS);
+    }
+
+    private applyIconSize(): void {
+        const size = this.style.iconSize;
+        for (const icon of this.icons()) {
+            if (size === undefined) {
+                const original = this.iconSizes.get(icon);
+                if (original !== undefined)
+                    icon.icon_size = original;
+                this.iconSizes.delete(icon);
+                continue;
+            }
+            if (!this.iconSizes.has(icon))
+                this.iconSizes.set(icon, icon.icon_size);
+            if (icon.icon_size !== size)
+                icon.icon_size = size;
+        }
+    }
+
+    private applyColors(): void {
+        const content = this.content();
+        if (!content)
+            return;
+        content.opacity = this.style.opacity !== undefined ? Math.round(this.style.opacity * 255) : this.originalOpacity;
+        this.colors.apply(content, { ...NEUTRAL_COLORS, ...this.colorsOf(this.style) });
+    }
+
+    private colorsOf(style: Partial<IconStyle>): Partial<ColorStyle> {
+        const picked: Record<string, unknown> = {};
+        for (const property of Object.keys(NEUTRAL_COLORS) as (keyof ColorStyle)[]) {
+            if (style[property] !== undefined)
+                picked[property] = style[property];
+        }
+        return picked as Partial<ColorStyle>;
+    }
+
+    private applyHidden(hidden: boolean): void {
+        if (hidden === this.hidden)
+            return;
+        if (hidden) {
+            this.ownerVisible = this.actor.visible;
+            this.hidden = true;
+            this.actor.visible = false;
+        } else {
+            this.hidden = false;
+            this.actor.visible = this.ownerVisible;
+        }
+    }
+
+    /** The owner shows/hides its icon at will; while hidden by the user, only remember what it wanted. */
+    private onVisibilityChanged(): void {
+        if (!this.hidden)
+            return;
+        if (this.actor.visible) {
+            this.ownerVisible = true;
+            this.actor.visible = false;
+        }
+    }
+
+    /**
+     * What gets recolored: a button's content (not its hover background),
+     * or the whole indicator.
+     */
+    private content(): Clutter.Actor | null {
+        return this.kind === 'button' ? this.actor.get_first_child() : this.actor;
+    }
+
+    private icons(): St.Icon[] {
+        const found: St.Icon[] = [];
+        const visit = (actor: Clutter.Actor): void => {
+            if (actor instanceof St.Icon)
+                found.push(actor);
+            for (const child of actor.get_children())
+                visit(child);
+        };
+        visit(this.actor);
+        return found;
+    }
+
+    /** Owners often rebuild their content (new icons): style those too. */
+    private hookDescendants(): void {
+        const visit = (actor: Clutter.Actor): void => {
+            if (!this.hooks.has(actor)) {
+                const id = actor.connect('child-added', () => this.scheduleReapply());
+                this.hooks.set(actor, id);
+                actor.connect('destroy', () => this.hooks.delete(actor));
+            }
+            for (const child of actor.get_children())
+                visit(child);
+        };
+        visit(this.actor);
+    }
+
+    private scheduleReapply(): void {
+        if (this.reapplySource || this.released)
+            return;
+        this.reapplySource = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this.reapplySource = 0;
+            this.apply(this.style, this.hidden, this.frame);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+}

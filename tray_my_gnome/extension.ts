@@ -1,0 +1,96 @@
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import { ColorFilter } from './color_filter/index.js';
+import { Configuration, OverridesCodec } from './configuration/index.js';
+import { ItemCatalog } from './item_catalog/index.js';
+import { LegacyTray } from './legacy_tray/index.js';
+import { Logger } from './logger/index.js';
+import { PanelStyler } from './panel_styler/index.js';
+import { SessionBus } from './session_bus/index.js';
+import { ItemDiscovery, StatusNotifierWatcher } from './status_notifier_watcher/index.js';
+import { Translator, useTranslator } from './translator/index.js';
+import { FrameStyler, MenuRenderer, Tray } from './tray/index.js';
+
+/** Everything `enable()` builds, kept so `disable()` can take it apart in reverse. */
+interface Runtime {
+    readonly configuration: Configuration;
+    readonly catalog: ItemCatalog;
+    readonly tray: Tray;
+    readonly panelStyler: PanelStyler;
+    readonly legacyTray: LegacyTray;
+    readonly watcher: StatusNotifierWatcher;
+}
+
+/**
+ * Composition root of the shell runtime: the one place where every
+ * component is constructed and wired, in dependency order.
+ */
+export default class TrayMyGnomeExtension extends Extension {
+    private runtime: Runtime | null = null;
+
+    override enable(): void {
+        // Texts follow the user's language (locale/<lang>/LC_MESSAGES/tray-my-gnome.mo).
+        this.initTranslations();
+
+        // Configuration
+        const logger = new Logger('tray-my-gnome');
+        const settings = this.getSettings();
+        const codec = new OverridesCodec();
+        const configuration = new Configuration(settings, codec);
+        const translator = new Translator(`${this.path}/locale`, 'tray-my-gnome');
+        translator.setLanguage(configuration.current.language);
+        useTranslator(translator);
+
+        // Infrastructure
+        const bus = new SessionBus(Gio.DBus.session);
+        const catalog = new ItemCatalog(settings, codec, `${GLib.get_user_cache_dir()}/tray-my-gnome/icons`, logger);
+        const watcher = new StatusNotifierWatcher(bus, new ItemDiscovery(bus), logger);
+        const legacyTray = new LegacyTray(Main.panel, logger);
+        const colors = new ColorFilter();
+
+        // Adapters (top bar)
+        const tray = new Tray(configuration, catalog, new MenuRenderer(), new FrameStyler(), colors, this.uuid,
+            this, `${this.path}/icons/tray-my-gnome-symbolic.svg`);
+        const panelStyler = new PanelStyler(configuration, catalog, colors, this.uuid, logger);
+
+        // Wiring
+        watcher.onItemAdded(item => tray.add(item));
+        watcher.onItemRemoved(item => tray.remove(item));
+        legacyTray.onIconAdded(icon => tray.addLegacy(icon));
+        legacyTray.onIconRemoved(icon => tray.removeLegacy(icon));
+        configuration.onChanged((config, key) => {
+            tray.applyConfiguration(config, key);
+            panelStyler.applyConfiguration();
+            if (key === 'legacy-tray-enabled')
+                legacyTray.setEnabled(config.legacyTrayEnabled);
+            if (key === 'language') {
+                translator.setLanguage(config.language);
+                panelStyler.refreshTexts();
+            }
+        });
+        tray.start();
+        panelStyler.start();
+        watcher.start();
+        legacyTray.setEnabled(configuration.current.legacyTrayEnabled);
+
+        this.runtime = { configuration, catalog, tray, panelStyler, legacyTray, watcher };
+    }
+
+    override disable(): void {
+        const runtime = this.runtime;
+        if (!runtime)
+            return;
+        runtime.watcher.destroy();
+        runtime.legacyTray.destroy();
+        runtime.panelStyler.destroy();
+        runtime.tray.destroy();
+        runtime.catalog.destroy();
+        runtime.configuration.destroy();
+        useTranslator(null);
+        this.runtime = null;
+    }
+}

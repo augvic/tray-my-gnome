@@ -1,0 +1,15 @@
+# Normalize line endings
+* text=auto eol=lf
+*.png binary
+*.mo binary
+
+# GitHub language statistics (linguist): only the languages the project is written in count.
+* linguist-detectable=false
+*.ts linguist-detectable=true
+*.js linguist-detectable=true
+*.css linguist-detectable=true
+
+# Generated / vendored files never count
+package-lock.json linguist-generated=true
+build/** linguist-generated=true
+fractal-component-architecture/** linguist-vendored=true

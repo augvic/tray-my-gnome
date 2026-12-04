@@ -1,0 +1,10 @@
+{
+  "uuid": "tray-my-gnome@augvic",
+  "name": "Tray My GNOME",
+  "description": "A customizable system tray for AppIndicator / StatusNotifierItem icons: icon size, padding, gaps, color filters (tint, hue, saturation, brightness, contrast, invert) and per-icon overrides, order and visibility.",
+  "shell-version": ["51"],
+  "settings-schema": "org.gnome.shell.extensions.tray-my-gnome",
+  "gettext-domain": "tray-my-gnome",
+  "version-name": "1.0.0",
+  "url": "https://github.com/augvic/tray-my-gnome"
+}
