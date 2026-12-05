@@ -22,6 +22,12 @@
       <summary>Gap between two icons of the top bar, in pixels</summary>
     </key>
 
+    <key name="edge-padding" type="i">
+      <range min="0" max="64"/>
+      <default>0</default>
+      <summary>Empty space at the left and right ends of the top bar, in pixels</summary>
+    </key>
+
     <key name="highlight-radius" type="i">
       <range min="0" max="99"/>
       <default>8</default>

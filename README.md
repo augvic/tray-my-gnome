@@ -61,6 +61,9 @@ It replaces the *AppIndicator and KStatusNotifierItem Support* extension; only o
 - **The other top bar icons** too: the system's (network, volume, power…) and other extensions' (clipboard, monitors, update notifiers…). They stay where their owners put them and keep their own look, except for what you change. Everything is put back when the extension is disabled.
 - **Hover highlight and its corner radius**, and the **gap between icons**, apply to the whole bar: tray icons, other extensions' buttons and the system button.
 - **Even spacing everywhere**: an icon's horizontal padding is the distance from its frame's edge to its *picture*, whatever drew it. The extension measures where each picture really is and corrects for the theme's own margins, so the distance between any two neighbors is exactly *padding + gap + padding* (12 px + gap by default).
+- **Padding at the bar's ends**: empty space between the screen's left and right edges and the first and last icons (activities, power…).
+- **Nothing pushed off screen**: when the right side of the bar fills up (e.g. the screen sharing indicator appears while OBS records), the clock moves aside instead of the last icons — the system menu with power — disappearing past the screen's edge.
+- Icons that only show up from time to time (microphone in use, screen sharing, screen capture) are listed in the preferences as soon as they first appear.
 
 ### Per-icon style
 Open any icon in the preferences to set:
@@ -72,7 +75,7 @@ Open any icon in the preferences to set:
 The filters run as a **GLSL shader on the GPU**, and an icon gets the shader only while one of its filters is active. Changed icons are marked *Custom Style* in the list, and each icon's page has its own *Restore defaults*.
 
 ### Preferences
-- A single page: *Restore defaults* (every icon), the **gap between icons**, the **highlight corner radius**, then the list of every icon seen so far.
+- A single page: *Restore defaults* (every icon), the **gap between icons**, the **padding at the bar's ends**, the **highlight corner radius**, then the list of every icon seen so far.
 - The same **color picker** as [Tiling My GNOME](https://github.com/augvic/tiling-my-gnome): saturation/value field, hue, hex and a quick palette.
 - A **conflict detector**: when *AppIndicator and KStatusNotifierItem Support* is enabled, a button turns it off for you.
 - **Its own tray icon** — a click opens the preferences. It can be styled, moved or hidden like any other tray icon (it is listed as *Tray My GNOME*).
@@ -133,7 +136,7 @@ Open the preferences by **clicking the Tray My GNOME icon** in the top bar, from
 gnome-extensions prefs tray-my-gnome@augvic
 ```
 
-- The main page holds the global settings — **gap between icons**, **highlight corner radius**, **interface language** — and the list of every icon the extension has seen.
+- The main page holds the global settings — **gap between icons**, **padding at the bar's ends**, **highlight corner radius**, **interface language** — and the list of every icon the extension has seen.
 - **Click an icon** in the list to open its page: size, padding, opacity, color filters, visibility, order and replacement picture. Changes apply live.
 - **Restore defaults** on an icon's page resets that icon; the one on the main page resets them all (after a confirmation).
 
@@ -178,6 +181,7 @@ tray-my-gnome/                          ← development level: package.json, tsc
     │   ├── tray_icon/                  one StatusNotifier icon: style, clicks, menu
     │   │   └── menu_renderer/          dbusmenu tree → PopupMenu
     │   └── legacy_tray_icon/           one XEmbed icon: style, clicks forwarded to the app
+    ├── panel_layout/                   places the bar's three sections: edge padding, clock moved aside on overflow
     ├── panel_styler/                   finds the system's and other extensions' top bar icons
     │   └── panel_item/                 styles one of them and restores it afterwards
     └── preferences/                    GTK4 / libadwaita preferences window

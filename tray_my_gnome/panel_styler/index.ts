@@ -87,8 +87,7 @@ export class PanelStyler {
             if (!item?.alive || item.actor !== candidate.actor)
                 continue;
             item.rename(candidate.title);
-            if (item.listed && item.shownByOwner)
-                this.catalog.remember(item.key, item.title, item.preview, 'panel');
+            this.remember(item);
         }
     }
 
@@ -189,7 +188,8 @@ export class PanelStyler {
                 continue;
             }
             existing?.release();
-            const item = new PanelItem(candidate.key, candidate.title, candidate.actor, candidate.kind, candidate.listed, this.colors);
+            const item = new PanelItem(candidate.key, candidate.title, candidate.actor, candidate.kind, candidate.listed,
+                this.colors, () => this.remember(item));
             this.items.set(candidate.key, item);
             this.applyTo(item);
         }
@@ -209,11 +209,16 @@ export class PanelStyler {
             }
             item.apply(this.configuration.panelStyleFor(item.key), this.configuration.overrideFor(item.key).hidden,
                 this.frameFor(item.key));
-            if (item.shownByOwner)
-                this.catalog.remember(item.key, item.title, item.preview, 'panel');
+            this.remember(item);
         } catch (error) {
             this.logger.error(`Could not style the top bar icon "${item.key}"`, error);
         }
+    }
+
+    /** Lists an icon in the preferences once its owner has shown it at least once. */
+    private remember(item: PanelItem): void {
+        if (item.alive && item.listed && item.shownByOwner)
+            this.catalog.remember(item.key, item.title, item.preview, 'panel');
     }
 
     private frameFor(key: string): PanelFrame | null {
@@ -280,6 +285,10 @@ export class PanelStyler {
             return _('Clock');
         if (role === 'activities')
             return _('Activities');
+        if (role === 'screenSharing')
+            return _('Screen sharing');
+        if (role === 'screenRecording')
+            return _('Screen recording');
         const name = actor.accessible_name;
         return name && name.trim() !== '' ? name : this.humanize(role);
     }
@@ -295,7 +304,7 @@ export class PanelStyler {
             location: _('Location'),
             nightLight: _('Night light'),
             powerProfiles: _('Power mode'),
-            remoteAccess: _('Screen sharing'),
+            remoteAccess: _('Screen capture'),
             doNotDisturb: _('Do not disturb'),
         };
         return known[name] ?? this.humanize(name);

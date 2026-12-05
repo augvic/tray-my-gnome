@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Tray My GNOME\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 21:49-0300\n"
 "PO-Revision-Date: 2026-12-04 00:00-0300\n"
 "Last-Translator: augvic\n"
 "Language-Team: French\n"
@@ -11,60 +13,68 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: tray_my_gnome/panel_styler/index.ts:232
-#: tray_my_gnome/panel_styler/index.ts:262
+#: tray_my_gnome/panel_styler/index.ts:244
+#: tray_my_gnome/panel_styler/index.ts:274
 msgid "System"
 msgstr "Système"
 
-#: tray_my_gnome/panel_styler/index.ts:273
+#: tray_my_gnome/panel_styler/index.ts:285
 msgid "Clock"
 msgstr "Horloge"
 
-#: tray_my_gnome/panel_styler/index.ts:275
+#: tray_my_gnome/panel_styler/index.ts:287
 msgid "Activities"
 msgstr "Activités"
 
-#: tray_my_gnome/panel_styler/index.ts:282
-msgid "Network"
-msgstr "Réseau"
-
-#: tray_my_gnome/panel_styler/index.ts:283
-msgid "Bluetooth"
-msgstr "Bluetooth"
-
-#: tray_my_gnome/panel_styler/index.ts:284
-msgid "Power and battery"
-msgstr "Alimentation et batterie"
-
-#: tray_my_gnome/panel_styler/index.ts:285
-msgid "Volume"
-msgstr "Volume"
-
-#: tray_my_gnome/panel_styler/index.ts:286
-msgid "Microphone"
-msgstr "Microphone"
-
-#: tray_my_gnome/panel_styler/index.ts:287
-msgid "Camera"
-msgstr "Caméra"
-
-#: tray_my_gnome/panel_styler/index.ts:288
-msgid "Location"
-msgstr "Localisation"
-
 #: tray_my_gnome/panel_styler/index.ts:289
-msgid "Night light"
-msgstr "Éclairage nocturne"
-
-#: tray_my_gnome/panel_styler/index.ts:290
-msgid "Power mode"
-msgstr "Mode d’alimentation"
-
-#: tray_my_gnome/panel_styler/index.ts:291
 msgid "Screen sharing"
 msgstr "Partage d’écran"
 
-#: tray_my_gnome/panel_styler/index.ts:292
+#: tray_my_gnome/panel_styler/index.ts:291
+msgid "Screen recording"
+msgstr "Enregistrement d’écran"
+
+#: tray_my_gnome/panel_styler/index.ts:298
+msgid "Network"
+msgstr "Réseau"
+
+#: tray_my_gnome/panel_styler/index.ts:299
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: tray_my_gnome/panel_styler/index.ts:300
+msgid "Power and battery"
+msgstr "Alimentation et batterie"
+
+#: tray_my_gnome/panel_styler/index.ts:301
+msgid "Volume"
+msgstr "Volume"
+
+#: tray_my_gnome/panel_styler/index.ts:302
+msgid "Microphone"
+msgstr "Microphone"
+
+#: tray_my_gnome/panel_styler/index.ts:303
+msgid "Camera"
+msgstr "Caméra"
+
+#: tray_my_gnome/panel_styler/index.ts:304
+msgid "Location"
+msgstr "Localisation"
+
+#: tray_my_gnome/panel_styler/index.ts:305
+msgid "Night light"
+msgstr "Éclairage nocturne"
+
+#: tray_my_gnome/panel_styler/index.ts:306
+msgid "Power mode"
+msgstr "Mode d’alimentation"
+
+#: tray_my_gnome/panel_styler/index.ts:307
+msgid "Screen capture"
+msgstr "Capture d’écran en cours"
+
+#: tray_my_gnome/panel_styler/index.ts:308
 msgid "Do not disturb"
 msgstr "Ne pas déranger"
 
@@ -80,102 +90,110 @@ msgstr "Annuler"
 msgid "Restore"
 msgstr "Restaurer"
 
-#: tray_my_gnome/preferences/items_page/index.ts:36
-msgid "Icons"
-msgstr "Icônes"
-
-#: tray_my_gnome/preferences/items_page/index.ts:43
-msgid "Tray icons"
-msgstr "Icônes de la zone de notification"
-
-#: tray_my_gnome/preferences/items_page/index.ts:44
-msgid "Icons appear here once their app has shown them in the tray. Use the arrows to change their order."
-msgstr "Les icônes apparaissent ici dès que leur application les affiche dans la zone de notification. Utilisez les flèches pour changer leur ordre."
-
-#: tray_my_gnome/preferences/items_page/index.ts:47
-msgid "Other top bar icons"
-msgstr "Autres icônes de la barre supérieure"
-
-#: tray_my_gnome/preferences/items_page/index.ts:48
-msgid "Icons of the system and of other extensions. They stay where their owner put them; size, padding, colors and visibility can be changed."
-msgstr "Icônes du système et d’autres extensions. Elles restent là où leur propriétaire les a placées ; leur taille, leur espacement, leurs couleurs et leur visibilité peuvent être modifiés."
-
-#: tray_my_gnome/preferences/items_page/index.ts:93
-msgid "Interface language"
-msgstr "Langue de l’interface"
-
-#: tray_my_gnome/preferences/items_page/index.ts:93
-msgid "Applies right away"
-msgstr "S’applique immédiatement"
-
-#: tray_my_gnome/preferences/items_page/index.ts:94
-msgid "Gap between icons"
-msgstr "Espace entre les icônes"
-
-#: tray_my_gnome/preferences/items_page/index.ts:95
-msgid "Between all top bar icons, in pixels, on top of each icon’s own padding"
-msgstr "Entre toutes les icônes de la barre, en pixels, en plus de la marge de chaque icône"
-
-#: tray_my_gnome/preferences/items_page/index.ts:97
-msgid "Highlight corner radius"
-msgstr "Arrondi de la surbrillance"
-
-#: tray_my_gnome/preferences/items_page/index.ts:98
-msgid "Of the highlight under the pointer, in pixels (99 = pill)"
-msgstr "De la surbrillance sous le pointeur, en pixels (99 = pilule)"
-
-#: tray_my_gnome/preferences/items_page/index.ts:103
-msgid "Restore every icon?"
-msgstr "Restaurer toutes les icônes ?"
-
-#: tray_my_gnome/preferences/items_page/index.ts:104
-msgid "Every icon goes back to how it looks by default, shown and in its original order, and the gap and corner radius go back to their default values. This cannot be undone."
-msgstr "Chaque icône retrouve son apparence par défaut, visible et dans son ordre d’origine, et l’espace entre les icônes et l’arrondi reviennent à leurs valeurs par défaut. Cette action est irréversible."
-
-#: tray_my_gnome/preferences/items_page/index.ts:113
-msgid "System default"
-msgstr "Langue du système"
-
-#: tray_my_gnome/preferences/items_page/index.ts:130
-msgid "Another tray extension is enabled"
-msgstr "Une autre extension de zone de notification est activée"
-
-#: tray_my_gnome/preferences/items_page/index.ts:131
-msgid "“AppIndicator and KStatusNotifierItem Support” keeps the tray icons for itself. Disable it to see them here."
-msgstr "« AppIndicator and KStatusNotifierItem Support » garde les icônes de la zone de notification pour elle. Désactivez-la pour les voir ici."
-
-#: tray_my_gnome/preferences/items_page/index.ts:134
-msgid "Disable it"
-msgstr "La désactiver"
-
-#: tray_my_gnome/preferences/items_page/index.ts:148
-#: tray_my_gnome/preferences/items_page/index.ts:149
+#: tray_my_gnome/preferences/items_page/group_rows/index.ts:37
+#: tray_my_gnome/preferences/items_page/group_rows/index.ts:38
 msgid "No icons yet"
 msgstr "Aucune icône pour l’instant"
 
-#: tray_my_gnome/preferences/items_page/index.ts:148
+#: tray_my_gnome/preferences/items_page/group_rows/index.ts:37
 msgid "Start an app that has a tray icon."
 msgstr "Lancez une application qui a une icône dans la zone de notification."
 
-#: tray_my_gnome/preferences/items_page/index.ts:149
+#: tray_my_gnome/preferences/items_page/group_rows/index.ts:38
 msgid "They are listed once the extension is running."
 msgstr "Elles sont listées quand l’extension est en cours d’exécution."
 
-#: tray_my_gnome/preferences/items_page/index.ts:159
-msgid "Custom Style"
-msgstr "Style Personnalisé"
-
-#: tray_my_gnome/preferences/items_page/index.ts:167
+#: tray_my_gnome/preferences/items_page/group_rows/item_row/index.ts:38
 msgid "Move left"
 msgstr "Déplacer à gauche"
 
-#: tray_my_gnome/preferences/items_page/index.ts:168
+#: tray_my_gnome/preferences/items_page/group_rows/item_row/index.ts:39
 msgid "Move right"
 msgstr "Déplacer à droite"
 
-#: tray_my_gnome/preferences/items_page/index.ts:170
+#: tray_my_gnome/preferences/items_page/group_rows/item_row/index.ts:40
 msgid "Show in the top bar"
 msgstr "Afficher dans la barre supérieure"
+
+#: tray_my_gnome/preferences/items_page/group_rows/item_row/index.ts:61
+msgid "Custom Style"
+msgstr "Style Personnalisé"
+
+#: tray_my_gnome/preferences/items_page/index.ts:34
+msgid "Icons"
+msgstr "Icônes"
+
+#: tray_my_gnome/preferences/items_page/index.ts:41
+msgid "Tray icons"
+msgstr "Icônes de la zone de notification"
+
+#: tray_my_gnome/preferences/items_page/index.ts:42
+msgid "Icons appear here once their app has shown them in the tray. Use the arrows to change their order."
+msgstr "Les icônes apparaissent ici dès que leur application les affiche dans la zone de notification. Utilisez les flèches pour changer leur ordre."
+
+#: tray_my_gnome/preferences/items_page/index.ts:45
+msgid "Other top bar icons"
+msgstr "Autres icônes de la barre supérieure"
+
+#: tray_my_gnome/preferences/items_page/index.ts:46
+msgid "Icons of the system and of other extensions. They stay where their owner put them; size, padding, colors and visibility can be changed."
+msgstr "Icônes du système et d’autres extensions. Elles restent là où leur propriétaire les a placées ; leur taille, leur espacement, leurs couleurs et leur visibilité peuvent être modifiés."
+
+#: tray_my_gnome/preferences/items_page/index.ts:98
+msgid "Interface language"
+msgstr "Langue de l’interface"
+
+#: tray_my_gnome/preferences/items_page/index.ts:98
+msgid "Applies right away"
+msgstr "S’applique immédiatement"
+
+#: tray_my_gnome/preferences/items_page/index.ts:99
+msgid "Gap between icons"
+msgstr "Espace entre les icônes"
+
+#: tray_my_gnome/preferences/items_page/index.ts:100
+msgid "Between all top bar icons, in pixels, on top of each icon’s own padding"
+msgstr "Entre toutes les icônes de la barre, en pixels, en plus de la marge de chaque icône"
+
+#: tray_my_gnome/preferences/items_page/index.ts:102
+msgid "Padding at the bar’s ends"
+msgstr "Marge aux extrémités de la barre"
+
+#: tray_my_gnome/preferences/items_page/index.ts:103
+msgid "Empty space between the left and right edges of the screen and the first and last icons, in pixels"
+msgstr "Espace vide entre les bords gauche et droit de l’écran et la première et la dernière icône, en pixels"
+
+#: tray_my_gnome/preferences/items_page/index.ts:105
+msgid "Highlight corner radius"
+msgstr "Arrondi de la surbrillance"
+
+#: tray_my_gnome/preferences/items_page/index.ts:106
+msgid "Of the highlight under the pointer, in pixels (99 = pill)"
+msgstr "De la surbrillance sous le pointeur, en pixels (99 = pilule)"
+
+#: tray_my_gnome/preferences/items_page/index.ts:111
+msgid "Restore every icon?"
+msgstr "Restaurer toutes les icônes ?"
+
+#: tray_my_gnome/preferences/items_page/index.ts:112
+msgid "Every icon goes back to how it looks by default, shown and in its original order, and the gap, the padding at the bar’s ends and the corner radius go back to their default values. This cannot be undone."
+msgstr "Chaque icône retrouve son apparence par défaut, visible et dans son ordre d’origine, et l’espace entre les icônes, la marge aux extrémités de la barre et l’arrondi reviennent à leurs valeurs par défaut. Cette action est irréversible."
+
+#: tray_my_gnome/preferences/items_page/index.ts:121
+msgid "System default"
+msgstr "Langue du système"
+
+#: tray_my_gnome/preferences/items_page/index.ts:138
+msgid "Another tray extension is enabled"
+msgstr "Une autre extension de zone de notification est activée"
+
+#: tray_my_gnome/preferences/items_page/index.ts:139
+msgid "“AppIndicator and KStatusNotifierItem Support” keeps the tray icons for itself. Disable it to see them here."
+msgstr "« AppIndicator and KStatusNotifierItem Support » garde les icônes de la zone de notification pour elle. Désactivez-la pour les voir ici."
+
+#: tray_my_gnome/preferences/items_page/index.ts:142
+msgid "Disable it"
+msgstr "La désactiver"
 
 #: tray_my_gnome/preferences/items_page/item_page/index.ts:43
 msgid "This icon belongs to the system or to another extension: it keeps its owner’s look except for what you change here."

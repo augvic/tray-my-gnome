@@ -20,6 +20,8 @@ export interface TrayConfiguration {
     readonly index: number;
     readonly trayPadding: number;
     readonly iconSpacing: number;
+    /** Empty space at both ends of the top bar. */
+    readonly edgePadding: number;
     readonly showLabels: boolean;
     readonly hoverHighlight: boolean;
     readonly highlightRadius: number;
@@ -121,6 +123,7 @@ export class Configuration {
             ...BUILT_IN,
             language: s.get_string('language'),
             iconSpacing: s.get_int('icon-spacing'),
+            edgePadding: s.get_int('edge-padding'),
             highlightRadius: s.get_int('highlight-radius'),
             itemOrder: s.get_strv('item-order'),
             overrides: this.codec.parseOverrides(s.get_string('item-overrides')),

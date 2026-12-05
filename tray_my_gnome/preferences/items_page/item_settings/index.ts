@@ -83,7 +83,7 @@ export class ItemSettings {
 
     /** Every icon back to its default look, shown and in arrival order; the shared settings too. */
     restoreDefaults(): void {
-        for (const key of ['item-overrides', 'item-order', 'icon-spacing', 'highlight-radius'])
+        for (const key of ['item-overrides', 'item-order', 'icon-spacing', 'edge-padding', 'highlight-radius'])
             this.settings.reset(key);
     }
 

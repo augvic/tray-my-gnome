@@ -9,6 +9,7 @@ import { Configuration, OverridesCodec } from './configuration/index.js';
 import { ItemCatalog } from './item_catalog/index.js';
 import { LegacyTray } from './legacy_tray/index.js';
 import { Logger } from './logger/index.js';
+import { PanelLayout } from './panel_layout/index.js';
 import { PanelStyler } from './panel_styler/index.js';
 import { SessionBus } from './session_bus/index.js';
 import { ItemDiscovery, StatusNotifierWatcher } from './status_notifier_watcher/index.js';
@@ -21,6 +22,7 @@ interface Runtime {
     readonly catalog: ItemCatalog;
     readonly tray: Tray;
     readonly panelStyler: PanelStyler;
+    readonly panelLayout: PanelLayout;
     readonly legacyTray: LegacyTray;
     readonly watcher: StatusNotifierWatcher;
 }
@@ -56,6 +58,7 @@ export default class TrayMyGnomeExtension extends Extension {
         const tray = new Tray(configuration, catalog, new MenuRenderer(), new FrameStyler(), colors, this.uuid,
             this, `${this.path}/icons/tray-my-gnome-symbolic.svg`);
         const panelStyler = new PanelStyler(configuration, catalog, colors, this.uuid, logger);
+        const panelLayout = new PanelLayout();
 
         // Wiring
         watcher.onItemAdded(item => tray.add(item));
@@ -65,6 +68,7 @@ export default class TrayMyGnomeExtension extends Extension {
         configuration.onChanged((config, key) => {
             tray.applyConfiguration(config, key);
             panelStyler.applyConfiguration();
+            panelLayout.setPadding(config.edgePadding);
             if (key === 'legacy-tray-enabled')
                 legacyTray.setEnabled(config.legacyTrayEnabled);
             if (key === 'language') {
@@ -74,10 +78,11 @@ export default class TrayMyGnomeExtension extends Extension {
         });
         tray.start();
         panelStyler.start();
+        panelLayout.start(configuration.current.edgePadding);
         watcher.start();
         legacyTray.setEnabled(configuration.current.legacyTrayEnabled);
 
-        this.runtime = { configuration, catalog, tray, panelStyler, legacyTray, watcher };
+        this.runtime = { configuration, catalog, tray, panelStyler, panelLayout, legacyTray, watcher };
     }
 
     override disable(): void {
@@ -86,6 +91,7 @@ export default class TrayMyGnomeExtension extends Extension {
             return;
         runtime.watcher.destroy();
         runtime.legacyTray.destroy();
+        runtime.panelLayout.destroy();
         runtime.panelStyler.destroy();
         runtime.tray.destroy();
         runtime.catalog.destroy();

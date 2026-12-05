@@ -46,7 +46,7 @@ check('known items', eq(codec.parseKnownItems('[{"key":"a","title":"A","icon":"x
 
 // ── Configuration (defaults + per-icon values) ──────────────────────────
 const values = {
-    'tray-position': 'right', 'tray-index': 0, 'tray-padding': 4, 'icon-spacing': 2, 'show-labels': true,
+    'tray-position': 'right', 'tray-index': 0, 'tray-padding': 4, 'icon-spacing': 2, 'edge-padding': 6, 'show-labels': true,
     'hover-highlight': true, 'highlight-radius': 8, 'left-click-action': 'activate',
     'middle-click-action': 'secondary-activate', 'scroll-enabled': true, 'show-passive-items': false,
     'legacy-tray-enabled': true,

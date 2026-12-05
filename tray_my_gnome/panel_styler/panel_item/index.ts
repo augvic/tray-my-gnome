@@ -59,6 +59,8 @@ export class PanelItem {
         /** Whether the user can configure it (false: only the General frame settings reach it). */
         readonly listed: boolean,
         private readonly colors: ColorFilter,
+        /** Called whenever its owner shows it (icons like the microphone only appear while in use). */
+        private readonly onShown: () => void = () => {},
     ) {
         this.originalStyle = actor.get_style();
         this.originalOpacity = this.content()?.opacity ?? 255;
@@ -336,14 +338,26 @@ export class PanelItem {
         }
     }
 
-    /** The owner shows/hides its icon at will; while hidden by the user, only remember what it wanted. */
+    /**
+     * The owner shows/hides its icon at will; while hidden by the user, only
+     * remember what it wanted. Once shown, it is listed and its padding
+     * measured again (it could not be measured while hidden).
+     */
     private onVisibilityChanged(): void {
-        if (!this.hidden)
+        if (this.released)
             return;
-        if (this.actor.visible) {
+        if (this.hidden) {
+            if (!this.actor.visible)
+                return;
             this.ownerVisible = true;
             this.actor.visible = false;
+        } else if (!this.actor.visible) {
+            return;
+        } else {
+            this.alignRounds = 0;
+            this.scheduleAlign();
         }
+        this.onShown();
     }
 
     /**

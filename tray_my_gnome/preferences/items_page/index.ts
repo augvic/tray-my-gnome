@@ -99,6 +99,9 @@ export class ItemsPage {
             r.spinRow('icon-spacing', _('Gap between icons'),
                 _('Between all top bar icons, in pixels, on top of each icon’s own padding'),
                 { min: 0, max: 64, step: 1, digits: 0 }),
+            r.spinRow('edge-padding', _('Padding at the bar’s ends'),
+                _('Empty space between the left and right edges of the screen and the first and last icons, in pixels'),
+                { min: 0, max: 64, step: 1, digits: 0 }),
             r.spinRow('highlight-radius', _('Highlight corner radius'),
                 _('Of the highlight under the pointer, in pixels (99 = pill)'),
                 { min: 0, max: 99, step: 1, digits: 0 }),
@@ -106,7 +109,7 @@ export class ItemsPage {
         const reset = new Adw.PreferencesGroup();
         reset.add(this.defaultsReset.build({
             heading: _('Restore every icon?'),
-            body: _('Every icon goes back to how it looks by default, shown and in its original order, and the gap and corner radius go back to their default values. This cannot be undone.'),
+            body: _('Every icon goes back to how it looks by default, shown and in its original order, and the gap, the padding at the bar’s ends and the corner radius go back to their default values. This cannot be undone.'),
             restore: () => this.items.restoreDefaults(),
         }));
         return [reset, settings];
