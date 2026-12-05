@@ -59,7 +59,7 @@ It replaces the *AppIndicator and KStatusNotifierItem Support* extension; only o
 
 ### The whole top bar
 - **The other top bar icons** too: the system's (network, volume, power…) and other extensions' (clipboard, monitors, update notifiers…). They stay where their owners put them and keep their own look, except for what you change. Everything is put back when the extension is disabled.
-- **Hover highlight and its corner radius**, and the **gap between icons**, apply to the whole bar: tray icons, other extensions' buttons and the system button.
+- **Hover highlight and its corner radius**, and the **gap between icons**, apply to the whole bar: tray icons, other extensions' buttons (also those made of several buttons, like Astra Monitor's one per monitor), the system button and the screen sharing and recording pills.
 - **Even spacing everywhere**: an icon's horizontal padding is the distance from its frame's edge to its *picture*, whatever drew it. The extension measures where each picture really is and corrects for the theme's own margins, so the distance between any two neighbors is exactly *padding + gap + padding* (12 px + gap by default).
 - **Padding at the bar's ends**: empty space between the screen's left and right edges and the first and last icons (activities, power…).
 - **Nothing pushed off screen**: when the right side of the bar fills up (e.g. the screen sharing indicator appears while OBS records), the clock moves aside instead of the last icons — the system menu with power — disappearing past the screen's edge.
@@ -70,6 +70,7 @@ Open any icon in the preferences to set:
 - **size**, **horizontal and vertical padding**, **opacity**;
 - **tint** — color, strength, and mode (*keep shading* or *solid color*);
 - **hue shift**, **saturation**, **brightness**, **contrast**, **invert**;
+- **background color** and its **opacity** — also replaces the theme's own, like the orange of the screen sharing pill (opacity 0 removes it);
 - **hidden**, **order**, and a **replacement picture** (any theme icon name).
 
 The filters run as a **GLSL shader on the GPU**, and an icon gets the shader only while one of its filters is active. Changed icons are marked *Custom Style* in the list, and each icon's page has its own *Restore defaults*.
@@ -91,6 +92,7 @@ The filters run as a **GLSL shader on the GPU**, and an icon gets the shader onl
 | Horizontal padding | ✓ | ✓ | ✓ | ✓ |
 | Vertical padding | ✓ | ✓ | — (buttons fill the bar) | — |
 | Opacity, tint, hue, saturation, brightness, contrast, invert | ✓ | ✓ | ✓ | ✓ |
+| Background color and opacity | ✓ | ✓ | ✓ | ✓ |
 | Gap, hover highlight, corner radius | ✓ | ✓ | ✓ | ✓ (system button) |
 | Click actions, scrolling, labels | ✓ | clicks go to the app | — (their own) | — (their own) |
 

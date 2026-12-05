@@ -15,6 +15,10 @@ export interface IconStyle {
     readonly tintStrength: number;
     readonly tintMode: TintMode;
     readonly invert: boolean;
+    /** Color of the icon's frame background. */
+    readonly backgroundColor: string;
+    /** 0: no background of our own (the owner's stays, e.g. the orange screen sharing pill). */
+    readonly backgroundOpacity: number;
 }
 
 export type StyleProperty = keyof IconStyle;
@@ -50,6 +54,8 @@ export const STYLE_FIELDS: { readonly [P in StyleProperty]: StyleField } = {
     tintStrength: { kind: 'double', min: 0, max: 1 },
     tintMode: { kind: 'choice', choices: TINT_MODES },
     invert: { kind: 'boolean' },
+    backgroundColor: { kind: 'color' },
+    backgroundOpacity: { kind: 'double', min: 0, max: 1 },
 };
 
 export const STYLE_PROPERTIES = Object.keys(STYLE_FIELDS) as StyleProperty[];
@@ -68,7 +74,15 @@ export const DEFAULT_STYLE: IconStyle = {
     tintStrength: 0,
     tintMode: 'multiply',
     invert: false,
+    backgroundColor: '#3584e4',
+    backgroundOpacity: 0,
 };
+
+/** A "#rrggbb" color with an opacity, as CSS. */
+export function cssColor(hex: string, alpha: number): string {
+    const channel = (offset: number): number => parseInt(hex.slice(offset, offset + 2), 16) || 0;
+    return `rgba(${channel(1)}, ${channel(3)}, ${channel(5)}, ${Math.round(alpha * 1000) / 1000})`;
+}
 
 export type StyleValue = number | string | boolean;
 export type StyleOverrides = { -readonly [P in StyleProperty]?: IconStyle[P] };

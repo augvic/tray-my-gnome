@@ -20,6 +20,9 @@ export class ItemStyleStore implements StyleStore {
 
     set(property: StyleProperty, value: StyleValue): void {
         this.items.setStyle(this.key, property, value);
+        // Picking a color behind an icon that has no background yet: show it right away.
+        if (property === 'backgroundColor' && this.get('backgroundOpacity') === 0)
+            this.items.setStyle(this.key, 'backgroundOpacity', 1);
     }
 
 

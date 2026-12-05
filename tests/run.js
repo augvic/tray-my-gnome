@@ -5,7 +5,7 @@ import GLib from 'gi://GLib';
 import System from 'system';
 
 const root = `${System.programPath.replace(/\/tests\/run\.js$/, '')}/build/tray_my_gnome`;
-const { OverridesCodec } = await import(`file://${root}/configuration/index.js`);
+const { OverridesCodec, cssColor } = await import(`file://${root}/configuration/index.js`);
 const { Configuration } = await import(`file://${root}/configuration/index.js`);
 const { SessionBus } = await import(`file://${root}/session_bus/index.js`);
 const { StatusNotifierWatcher, ItemDiscovery } = await import(`file://${root}/status_notifier_watcher/index.js`);
@@ -40,6 +40,9 @@ check('color normalized', parsed.get('discord').style.tintColor === '#abcdef');
 check('invalid choice dropped', !('tintMode' in parsed.get('discord').style));
 check('invalid boolean dropped', !('invert' in parsed.get('discord').style));
 check('double kept', parsed.get('discord').style.hueShift === 90);
+const withBackground = codec.parseOverrides(JSON.stringify({ a: { style: { backgroundColor: '#FF7800', backgroundOpacity: 7 } } })).get('a').style;
+check('background parsed', withBackground.backgroundColor === '#ff7800' && withBackground.backgroundOpacity === 1);
+check('background css', cssColor('#ff7800', 0.5) === 'rgba(255, 120, 0, 0.5)');
 check('garbage json', codec.parseOverrides('{oops').size === 0);
 check('empty override not stored', codec.formatOverrides(new Map([['a', { hidden: false, iconName: '', style: {} }]])) === '{}');
 check('known items', eq(codec.parseKnownItems('[{"key":"a","title":"A","icon":"x"},{"title":"no key"}]'), [{ key: 'a', kind: 'tray', title: 'A', icon: 'x' }]));

@@ -132,7 +132,7 @@ export class Configuration {
 }
 
 export {
-    DEFAULT_STYLE, EMPTY_OVERRIDE, ITEM_KINDS, OverridesCodec, STYLE_FIELDS, STYLE_PROPERTIES, TINT_MODES,
+    cssColor, DEFAULT_STYLE, EMPTY_OVERRIDE, ITEM_KINDS, OverridesCodec, STYLE_FIELDS, STYLE_PROPERTIES, TINT_MODES,
 } from './overrides_codec/index.js';
 export type {
     IconStyle, ItemKind, ItemOverride, KnownItem, StyleField, StyleOverrides, StyleProperty, StyleValue, TintMode,

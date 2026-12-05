@@ -4,7 +4,7 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import { NEUTRAL_COLORS, type ColorFilter, type ColorStyle } from '../../color_filter/index.js';
-import { DEFAULT_STYLE, type IconStyle } from '../../configuration/index.js';
+import { cssColor, DEFAULT_STYLE, type IconStyle } from '../../configuration/index.js';
 import type { IconPreview } from '../../status_notifier_watcher/index.js';
 
 /**
@@ -18,9 +18,18 @@ export type PanelItemKind = 'button' | 'indicator';
 export interface PanelFrame {
     readonly radius: number;
     readonly highlight: boolean;
+    /**
+     * Colored pills (screen sharing, recording): they get the corner radius
+     * but keep the theme's padding and borders unless the user sets a padding.
+     */
+    readonly keepShape: boolean;
 }
 
 const NO_HIGHLIGHT_CLASS = 'tray-my-gnome-no-highlight';
+/** A background color of the user's: the theme's own (e.g. the orange pill) gives way to it. */
+const OWN_BACKGROUND_CLASS = 'tray-my-gnome-own-background';
+/** The theme's class of everything in the top bar that lights up under the pointer. */
+const PANEL_BUTTON_CLASS = 'panel-button';
 /** Lets the new padding be laid out before measuring again. */
 const ALIGN_DELAY_MS = 80;
 /** Each round moves the content by the measured error; this many always settle it. */
@@ -37,6 +46,11 @@ export class PanelItem {
     private readonly iconSizes = new Map<St.Icon, number>();
     /** Icons at the edges whose own side padding we removed, with their inline style before. */
     private readonly edgeIcons = new Map<St.Icon, string | null>();
+    /**
+     * Widgets inside it that draw their own highlight (e.g. Astra Monitor's
+     * one per monitor, its outer button drawing none), with their inline style before.
+     */
+    private readonly innerSurfaces = new Map<St.Widget, string | null>();
     /** The side padding we set so the picture sits exactly "padding" pixels from the edge (null: the owner's). */
     private sidePadding: number | null = null;
     private alignRounds = 0;
@@ -73,6 +87,7 @@ export class PanelItem {
             this.hooks.clear();
             this.iconSizes.clear();
             this.edgeIcons.clear();
+            this.innerSurfaces.clear();
         });
     }
 
@@ -135,7 +150,14 @@ export class PanelItem {
         this.actor.disconnect(this.visibilityId);
         this.actor.set_style(this.originalStyle);
         this.actor.remove_style_class_name(NO_HIGHLIGHT_CLASS);
+        this.actor.remove_style_class_name(OWN_BACKGROUND_CLASS);
         this.actor.queue_relayout();
+        for (const [surface, style] of this.innerSurfaces) {
+            surface.set_style(style);
+            surface.remove_style_class_name(NO_HIGHLIGHT_CLASS);
+            surface.remove_style_class_name(OWN_BACKGROUND_CLASS);
+        }
+        this.innerSurfaces.clear();
         for (const [icon, size] of this.iconSizes)
             icon.icon_size = size;
         this.iconSizes.clear();
@@ -152,15 +174,37 @@ export class PanelItem {
     }
 
     /**
-     * The owner's inline style, plus the corner radius and side padding we
-     * set. The theme's transparent side borders go too: like the tray's own
-     * icons, the frame's sides are then only the padding.
+     * The owner's inline style, plus the side padding, corner radius and
+     * background we set. The theme's transparent side borders go too: like
+     * the tray's own icons, the frame's sides are then only the padding.
+     * Radius and background go on what draws the highlight: the button
+     * itself, or the buttons inside it when it draws none of its own.
      */
     private applyInlineStyle(): void {
         const padding = this.sidePadding;
         const extra: string[] = [];
-        if (this.frame && this.kind === 'button')
-            extra.push(`border-left-width: 0px; border-right-width: 0px; border-radius: ${this.frame.radius}px;`);
+        if (this.frame && this.kind === 'button' && !this.frame.keepShape)
+            extra.push('border-left-width: 0px; border-right-width: 0px;');
+        const look = this.surfaceStyle();
+        const surfaces = this.surfaces();
+        const background = this.style.backgroundOpacity !== undefined;
+        for (const surface of surfaces) {
+            if (background)
+                surface.add_style_class_name(OWN_BACKGROUND_CLASS);
+            else
+                surface.remove_style_class_name(OWN_BACKGROUND_CLASS);
+            if (surface === this.actor) {
+                extra.push(...look);
+                continue;
+            }
+            if (!this.innerSurfaces.has(surface))
+                this.innerSurfaces.set(surface, surface.get_style());
+            const inner = `${this.innerSurfaces.get(surface) ?? ''} ${look.join(' ')}`.trim();
+            if (surface.get_style() !== (inner === '' ? null : inner))
+                surface.set_style(inner === '' ? null : inner);
+        }
+        if (!surfaces.includes(this.actor))
+            this.actor.remove_style_class_name(OWN_BACKGROUND_CLASS);
         if (padding !== null) {
             extra.push(this.kind === 'button'
                 ? `-natural-hpadding: ${padding}px; -minimum-hpadding: ${padding}px;`
@@ -174,6 +218,41 @@ export class PanelItem {
         // Panel buttons read their side padding when the style changes, but the
         // shell does not lay them out again for it: ask for that explicitly.
         this.actor.queue_relayout();
+    }
+
+    /** Corner radius and background, for whatever draws the highlight. */
+    private surfaceStyle(): string[] {
+        const look: string[] = [];
+        // Only once the user set one: until then the owner's background stays (0 = none at all).
+        const background = this.style.backgroundOpacity;
+        if (background !== undefined) {
+            const color = this.style.backgroundColor ?? DEFAULT_STYLE.backgroundColor;
+            look.push(`background-color: ${cssColor(color, background)};`);
+        }
+        // A system icon lights up with the whole system button: it is rounded only when it has a background.
+        if (this.frame && (this.kind === 'button' || background !== undefined))
+            look.push(`border-radius: ${this.frame.radius}px;`);
+        return look;
+    }
+
+    /**
+     * What lights up under the pointer: the button itself, or else the
+     * buttons inside it (stopping at the first level found).
+     */
+    private surfaces(): St.Widget[] {
+        if (this.kind === 'indicator' || this.actor.has_style_class_name(PANEL_BUTTON_CLASS))
+            return [this.actor];
+        const found: St.Widget[] = [];
+        const visit = (actor: Clutter.Actor): void => {
+            for (const child of actor.get_children()) {
+                if (child instanceof St.Widget && child.has_style_class_name(PANEL_BUTTON_CLASS))
+                    found.push(child);
+                else
+                    visit(child);
+            }
+        };
+        visit(this.actor);
+        return found.length > 0 ? found : [this.actor];
     }
 
     /** How far the picture should be from each side: what the user set, otherwise the tray icons' default. */
@@ -200,7 +279,7 @@ export class PanelItem {
         if (this.released || !this.actor.visible || !this.actor.mapped || this.actor.width <= 0)
             return;
         // Colored pills (screen recording…) keep their shape unless the user sets a padding for them.
-        if (this.kind === 'button' && !this.frame && this.style.paddingHorizontal === undefined)
+        if (this.kind === 'button' && this.frame?.keepShape && this.style.paddingHorizontal === undefined)
             return;
         this.trimEdgeIcons();
         const inset = this.measureInset();
@@ -285,10 +364,13 @@ export class PanelItem {
     }
 
     private applyHighlight(): void {
-        if (this.frame && this.kind === 'button' && !this.frame.highlight)
-            this.actor.add_style_class_name(NO_HIGHLIGHT_CLASS);
-        else
-            this.actor.remove_style_class_name(NO_HIGHLIGHT_CLASS);
+        const off = this.frame !== null && this.kind === 'button' && !this.frame.highlight;
+        for (const surface of this.surfaces()) {
+            if (off)
+                surface.add_style_class_name(NO_HIGHLIGHT_CLASS);
+            else
+                surface.remove_style_class_name(NO_HIGHLIGHT_CLASS);
+        }
     }
 
     private applyIconSize(): void {

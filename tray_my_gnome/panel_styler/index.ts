@@ -40,8 +40,8 @@ interface Candidate {
 export const PANEL_KEY_PREFIX = 'panel:';
 const QUICK_SETTINGS_ROLE = 'quickSettings';
 const RESCAN_DELAY_MS = 300;
-/** These indicators are colored pills by design: their look is left alone. */
-const FRAMELESS_ROLES = new Set(['screenRecording', 'screenSharing']);
+/** These indicators are colored pills by design: only their corners follow the settings. */
+const PILL_ROLES = new Set(['screenRecording', 'screenSharing']);
 
 /**
  * PanelStyler — finds the other icons of the top bar (the system's and
@@ -221,11 +221,10 @@ export class PanelStyler {
             this.catalog.remember(item.key, item.title, item.preview, 'panel');
     }
 
-    private frameFor(key: string): PanelFrame | null {
-        if (FRAMELESS_ROLES.has(key.slice(PANEL_KEY_PREFIX.length)))
-            return null;
+    private frameFor(key: string): PanelFrame {
         const config = this.configuration.current;
-        return { radius: config.highlightRadius, highlight: config.hoverHighlight };
+        const keepShape = PILL_ROLES.has(key.slice(PANEL_KEY_PREFIX.length));
+        return { radius: config.highlightRadius, highlight: config.hoverHighlight, keepShape };
     }
 
     private quickSettings(): QuickSettingsButton | null {

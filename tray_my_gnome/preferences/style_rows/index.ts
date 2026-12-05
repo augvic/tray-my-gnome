@@ -26,7 +26,7 @@ interface RowTexts {
 
 /** Sliders show this many decimals, per property. */
 const DIGITS: { readonly [P in StyleProperty]?: number } = { hueShift: 0 };
-const STEPS: { readonly [P in StyleProperty]?: number } = { hueShift: 1, opacity: 0.05 };
+const STEPS: { readonly [P in StyleProperty]?: number } = { hueShift: 1, opacity: 0.05, backgroundOpacity: 0.05 };
 
 /** One row and how to show the store's current value in it. */
 interface BoundRow {
@@ -60,6 +60,8 @@ export class StyleRows {
             group(_('Size and spacing'), '', ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']),
             group(_('Color'), _('Tint paints the icon in one color; the other filters adjust its own colors.'),
                 ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']),
+            group(_('Background'), _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
+                ['backgroundColor', 'backgroundOpacity']),
         ];
 
         const syncAll = (): void => {
@@ -204,6 +206,10 @@ export class StyleRows {
             return { title: _('Contrast'), subtitle: _('1 is the original') };
         case 'invert':
             return { title: _('Invert colors'), subtitle: _('Useful for dark icons on a dark top bar') };
+        case 'backgroundColor':
+            return { title: _('Background color'), subtitle: '' };
+        case 'backgroundOpacity':
+            return { title: _('Background opacity'), subtitle: _('Until you change it, icons of the system keep their own background, like the orange of screen sharing; 0 then removes it') };
         }
     }
 }
