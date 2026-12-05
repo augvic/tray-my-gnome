@@ -15,6 +15,8 @@ import type { ColorPicker } from './color_picker/index.js';
 export interface StyleStore {
     get(property: StyleProperty): StyleValue;
     set(property: StyleProperty, value: StyleValue): void;
+    /** Back to the default value. */
+    reset(property: StyleProperty): void;
     /** Calls `listener` after any value changed; returns a function that stops it. */
     watch(listener: () => void): () => void;
 }
@@ -58,9 +60,9 @@ export class StyleRows {
 
         const groups = [
             group(_('Size and spacing'), '', ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']),
-            group(_('Color'), _('Tint paints the icon in one color; the other filters adjust its own colors.'),
+            group(_('Icon color'), _('Tint paints the icon in one color; the other filters adjust its own colors. The background is not affected.'),
                 ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']),
-            group(_('Background'), _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
+            group(_('Background color'), _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
                 ['backgroundColor', 'backgroundOpacity']),
         ];
 
@@ -96,6 +98,7 @@ export class StyleRows {
             bound = this.switchRow(store, property, texts);
             break;
         }
+        this.rowFactory.addReset(bound.row as Adw.ActionRow, () => store.reset(property));
         return bound;
     }
 
@@ -207,9 +210,9 @@ export class StyleRows {
         case 'invert':
             return { title: _('Invert colors'), subtitle: _('Useful for dark icons on a dark top bar') };
         case 'backgroundColor':
-            return { title: _('Background color'), subtitle: '' };
+            return { title: _('Color'), subtitle: '' };
         case 'backgroundOpacity':
-            return { title: _('Background opacity'), subtitle: _('Until you change it, icons of the system keep their own background, like the orange of screen sharing; 0 then removes it') };
+            return { title: _('Opacity'), subtitle: _('0 keeps the icon’s own background, like the orange of screen sharing') };
         }
     }
 }

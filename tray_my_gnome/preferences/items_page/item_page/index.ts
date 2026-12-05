@@ -3,6 +3,7 @@ import Adw from 'gi://Adw';
 import { _ } from '../../../translator/index.js';
 import type { DefaultsReset } from '../../defaults_reset/index.js';
 import type { IconPreview } from '../../icon_preview/index.js';
+import type { RowFactory } from '../../row_factory/index.js';
 import type { StyleRows } from '../../style_rows/index.js';
 import type { ItemSettings } from '../item_settings/index.js';
 import { ItemStyleStore } from './item_style_store/index.js';
@@ -15,6 +16,7 @@ export class ItemPage {
     constructor(
         private readonly items: ItemSettings,
         private readonly rows: StyleRows,
+        private readonly rowFactory: RowFactory,
         private readonly preview: IconPreview,
         private readonly defaultsReset: DefaultsReset,
     ) {}
@@ -60,6 +62,7 @@ export class ItemPage {
             if (hidden.get_active() !== this.items.override(key).hidden)
                 this.items.setHidden(key, hidden.get_active());
         });
+        this.rowFactory.addReset(hidden, () => this.items.setHidden(key, false));
         group.add(hidden);
 
         const iconName = new Adw.EntryRow({
@@ -68,6 +71,7 @@ export class ItemPage {
             show_apply_button: true,
         });
         iconName.connect('apply', () => this.items.setIconName(key, iconName.get_text()));
+        this.rowFactory.addReset(iconName, () => this.items.setIconName(key, ''));
         // Other extensions draw their own icons: only tray icons can get another picture.
         if (!panel)
             group.add(iconName);

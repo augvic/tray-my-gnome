@@ -40,6 +40,8 @@ interface Candidate {
 export const PANEL_KEY_PREFIX = 'panel:';
 const QUICK_SETTINGS_ROLE = 'quickSettings';
 const RESCAN_DELAY_MS = 300;
+/** The default theme's border above a top bar button, used until the theme is known. */
+const DEFAULT_BACKGROUND_INSET = 3;
 /** These indicators are colored pills by design: only their corners follow the settings. */
 const PILL_ROLES = new Set(['screenRecording', 'screenSharing']);
 
@@ -224,7 +226,13 @@ export class PanelStyler {
     private frameFor(key: string): PanelFrame {
         const config = this.configuration.current;
         const keepShape = PILL_ROLES.has(key.slice(PANEL_KEY_PREFIX.length));
-        return { radius: config.highlightRadius, highlight: config.hoverHighlight, keepShape };
+        return { radius: config.highlightRadius, highlight: config.hoverHighlight, keepShape, backgroundInset: this.backgroundInset() };
+    }
+
+    /** The theme's border above a top bar button (we never change the system button's top and bottom). */
+    private backgroundInset(): number {
+        const node = this.quickSettings()?.peek_theme_node();
+        return node ? node.get_border_width(St.Side.TOP) : DEFAULT_BACKGROUND_INSET;
     }
 
     private quickSettings(): QuickSettingsButton | null {

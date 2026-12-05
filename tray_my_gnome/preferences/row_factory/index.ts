@@ -3,6 +3,8 @@ import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
+import { _ } from '../../translator/index.js';
+
 /** Widest the chosen option gets beside a row's title before it wraps (in characters). */
 const SELECTED_WIDTH_CHARS = 16;
 /** Widest an option gets in the open drop-down before it wraps (in characters). */
@@ -37,7 +39,25 @@ export class RowFactory {
     switchRow(key: string, title: string, subtitle = ''): Adw.SwitchRow {
         const row = new Adw.SwitchRow({ title, subtitle });
         this.settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+        this.addReset(row, () => this.settings.reset(key));
         return row;
+    }
+
+    /**
+     * The arrow at the end of a row that puts its option back to the
+     * default. Always there, in the same place, whatever the value.
+     */
+    addReset(row: Adw.ActionRow | Adw.EntryRow, reset: () => void): Gtk.Button {
+        const button = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic',
+            tooltip_text: _('Restore default'),
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat', 'circular'],
+        });
+        button.update_property([Gtk.AccessibleProperty.LABEL], [_('Restore default')]);
+        button.connect('clicked', reset);
+        row.add_suffix(button);
+        return button;
     }
 
     spinRow(key: string, title: string, subtitle: string, range: SpinRange): Adw.SpinRow {
@@ -46,6 +66,7 @@ export class RowFactory {
         row.set_subtitle(subtitle);
         row.set_digits(range.digits);
         this.settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+        this.addReset(row, () => this.settings.reset(key));
         return row;
     }
 
@@ -69,6 +90,7 @@ export class RowFactory {
         });
         const id = this.settings.connect(`changed::${key}`, sync);
         row.connect('destroy', () => this.settings.disconnect(id));
+        this.addReset(row, () => this.settings.reset(key));
         return row;
     }
 

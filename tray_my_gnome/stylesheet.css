@@ -1,17 +1,34 @@
 /* Padding, radius, background and spacing are set inline from the settings; only states live here. */
 .tray-my-gnome-icon {
     transition-duration: 100ms;
-    box-shadow: inset 0 0 0 100px transparent;
 }
 
-/* The highlight is a shading drawn over the background, so an icon's own background color stays visible under it. */
 .tray-my-gnome-icon.tray-my-gnome-highlight:hover,
 .tray-my-gnome-icon.tray-my-gnome-highlight:focus {
-    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.15);
+    background-color: rgba(255, 255, 255, 0.15);
 }
 
 .tray-my-gnome-icon.tray-my-gnome-highlight:active,
 .tray-my-gnome-icon.tray-my-gnome-highlight:checked {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+/*
+ * With a background color of the user's (set inline, so it wins over the
+ * rules above) the highlight is a shading drawn over it instead. St draws
+ * that inset shadow only on a frame that has a background, hence the split.
+ */
+.tray-my-gnome-icon.tray-my-gnome-own-background {
+    box-shadow: inset 0 0 0 100px transparent;
+}
+
+.tray-my-gnome-icon.tray-my-gnome-own-background.tray-my-gnome-highlight:hover,
+.tray-my-gnome-icon.tray-my-gnome-own-background.tray-my-gnome-highlight:focus {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.15);
+}
+
+.tray-my-gnome-icon.tray-my-gnome-own-background.tray-my-gnome-highlight:active,
+.tray-my-gnome-icon.tray-my-gnome-own-background.tray-my-gnome-highlight:checked {
     box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.25);
 }
 

@@ -23,6 +23,11 @@ export interface PanelFrame {
      * but keep the theme's padding and borders unless the user sets a padding.
      */
     readonly keepShape: boolean;
+    /**
+     * How far from the bar's top and bottom a background is drawn: the
+     * theme's own colored pills sit this far in, inside their border.
+     */
+    readonly backgroundInset: number;
 }
 
 const NO_HIGHLIGHT_CLASS = 'tray-my-gnome-no-highlight';
@@ -42,7 +47,8 @@ const MAX_ALIGN_ROUNDS = 6;
  */
 export class PanelItem {
     private readonly originalStyle: string | null;
-    private readonly originalOpacity: number;
+    /** What we recolor and fade (never what draws the background), with the opacity it had before. */
+    private readonly painted = new Map<Clutter.Actor, number>();
     private readonly iconSizes = new Map<St.Icon, number>();
     /** Icons at the edges whose own side padding we removed, with their inline style before. */
     private readonly edgeIcons = new Map<St.Icon, string | null>();
@@ -77,7 +83,6 @@ export class PanelItem {
         private readonly onShown: () => void = () => {},
     ) {
         this.originalStyle = actor.get_style();
-        this.originalOpacity = this.content()?.opacity ?? 255;
         this.ownerVisible = actor.visible;
         this.visibilityId = actor.connect('notify::visible', () => this.onVisibilityChanged());
         // Its owner (e.g. a disabled extension) may destroy it at any time: there is nothing to restore then.
@@ -88,6 +93,7 @@ export class PanelItem {
             this.iconSizes.clear();
             this.edgeIcons.clear();
             this.innerSurfaces.clear();
+            this.painted.clear();
         });
     }
 
@@ -164,11 +170,11 @@ export class PanelItem {
         for (const [icon, style] of this.edgeIcons)
             icon.set_style(style);
         this.edgeIcons.clear();
-        const content = this.content();
-        if (content) {
-            content.opacity = this.originalOpacity;
-            this.colors.clear(content);
+        for (const [actor, opacity] of this.painted) {
+            actor.opacity = opacity;
+            this.colors.clear(actor);
         }
+        this.painted.clear();
         if (this.hidden)
             this.actor.visible = this.ownerVisible;
     }
@@ -185,9 +191,10 @@ export class PanelItem {
         const extra: string[] = [];
         if (this.frame && this.kind === 'button' && !this.frame.keepShape)
             extra.push('border-left-width: 0px; border-right-width: 0px;');
+        extra.push(...this.backgroundBand());
         const look = this.surfaceStyle();
         const surfaces = this.surfaces();
-        const background = this.style.backgroundOpacity !== undefined;
+        const background = this.ownBackground() !== null;
         for (const surface of surfaces) {
             if (background)
                 surface.add_style_class_name(OWN_BACKGROUND_CLASS);
@@ -220,17 +227,40 @@ export class PanelItem {
         this.actor.queue_relayout();
     }
 
+    /**
+     * A background spans the whole frame, so a frame as tall as the bar
+     * would get a taller one than the theme's pills (which keep it inside
+     * their border): such a frame is moved in from the top and bottom by
+     * that border instead. Frames that keep their border already are.
+     */
+    private backgroundBand(): string[] {
+        if (!this.frame || this.ownBackground() === null)
+            return [];
+        const inset = `margin-top: ${this.frame.backgroundInset}px; margin-bottom: ${this.frame.backgroundInset}px;`;
+        if (this.kind === 'indicator')
+            return [inset];
+        if (!this.frame.keepShape && this.surfaces().includes(this.actor))
+            return [`border-top-width: 0px; border-bottom-width: 0px; ${inset}`];
+        return [];
+    }
+
+    /** The opacity of the background the user set, or null to keep the owner's. */
+    private ownBackground(): number | null {
+        const opacity = this.style.backgroundOpacity;
+        return opacity !== undefined && opacity > 0 ? opacity : null;
+    }
+
     /** Corner radius and background, for whatever draws the highlight. */
     private surfaceStyle(): string[] {
         const look: string[] = [];
-        // Only once the user set one: until then the owner's background stays (0 = none at all).
-        const background = this.style.backgroundOpacity;
-        if (background !== undefined) {
+        // Only once the user set one: until then (and at 0) the owner's background stays.
+        const background = this.ownBackground();
+        if (background !== null) {
             const color = this.style.backgroundColor ?? DEFAULT_STYLE.backgroundColor;
             look.push(`background-color: ${cssColor(color, background)};`);
         }
         // A system icon lights up with the whole system button: it is rounded only when it has a background.
-        if (this.frame && (this.kind === 'button' || background !== undefined))
+        if (this.frame && (this.kind === 'button' || background !== null))
             look.push(`border-radius: ${this.frame.radius}px;`);
         return look;
     }
@@ -390,12 +420,26 @@ export class PanelItem {
         }
     }
 
+    /** Opacity and color filters reach the icon's content only, never the background behind it. */
     private applyColors(): void {
-        const content = this.content();
-        if (!content)
-            return;
-        content.opacity = this.style.opacity !== undefined ? Math.round(this.style.opacity * 255) : this.originalOpacity;
-        this.colors.apply(content, { ...NEUTRAL_COLORS, ...this.colorsOf(this.style) });
+        const targets = this.contents();
+        for (const [actor, opacity] of this.painted) {
+            if (targets.includes(actor))
+                continue;
+            actor.opacity = opacity;
+            this.colors.clear(actor);
+            this.painted.delete(actor);
+        }
+        const colors = { ...NEUTRAL_COLORS, ...this.colorsOf(this.style) };
+        for (const actor of targets) {
+            if (!this.painted.has(actor)) {
+                this.painted.set(actor, actor.opacity);
+                actor.connect('destroy', () => this.painted.delete(actor));
+            }
+            const original = this.painted.get(actor) ?? 255;
+            actor.opacity = this.style.opacity !== undefined ? Math.round(this.style.opacity * 255) : original;
+            this.colors.apply(actor, colors);
+        }
     }
 
     private colorsOf(style: Partial<IconStyle>): Partial<ColorStyle> {
@@ -443,11 +487,12 @@ export class PanelItem {
     }
 
     /**
-     * What gets recolored: a button's content (not its hover background),
-     * or the whole indicator.
+     * What gets recolored: what is drawn inside each surface that paints a
+     * background (the button, its inner buttons or the indicator), not the
+     * surface itself.
      */
-    private content(): Clutter.Actor | null {
-        return this.kind === 'button' ? this.actor.get_first_child() : this.actor;
+    private contents(): Clutter.Actor[] {
+        return this.surfaces().flatMap(surface => surface.get_children());
     }
 
     private icons(): St.Icon[] {

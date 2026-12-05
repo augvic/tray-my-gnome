@@ -29,7 +29,7 @@ export default class TrayMyGnomePreferences extends ExtensionPreferences {
         const reset = new DefaultsReset();
 
         const preferences = new Preferences(new ItemsPage(
-            itemSettings, new ItemPage(itemSettings, styleRows, preview, reset), preview, rows, reset, new ConflictDetector(), new ScrollKeeper()));
+            itemSettings, new ItemPage(itemSettings, styleRows, rows, preview, reset), preview, rows, reset, new ConflictDetector(), new ScrollKeeper()));
         preferences.fill(window);
 
         // A new language applies right away: rebuild the page in it (after the

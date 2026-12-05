@@ -26,6 +26,11 @@ export class ItemStyleStore implements StyleStore {
     }
 
 
+    reset(property: StyleProperty): void {
+        this.items.resetStyle(this.key, property);
+    }
+
+
     watch(listener: () => void): () => void {
         return this.items.watch(listener);
     }
