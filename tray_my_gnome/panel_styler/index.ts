@@ -4,6 +4,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import { monochromeStyle, type BarTone } from '../bar_tone/index.js';
 import type { ColorFilter } from '../color_filter/index.js';
 import type { Configuration } from '../configuration/index.js';
 import type { ItemCatalog } from '../item_catalog/index.js';
@@ -63,6 +64,8 @@ export class PanelStyler {
         private readonly configuration: Configuration,
         private readonly catalog: ItemCatalog,
         private readonly colors: ColorFilter,
+        /** The top bar's light or dark look, for icons in black and white. */
+        private readonly tone: BarTone,
         /** This extension's own tray, which is styled by the tray itself. */
         private readonly ownRole: string,
         private readonly logger: Logger,
@@ -209,8 +212,8 @@ export class PanelStyler {
                 item.apply({}, false, this.frameFor(item.key));
                 return;
             }
-            item.apply(this.configuration.panelStyleFor(item.key), this.configuration.overrideFor(item.key).hidden,
-                this.frameFor(item.key));
+            const style = monochromeStyle(this.configuration.panelStyleFor(item.key), this.tone.current, this.isPill(item.key));
+            item.apply(style, this.configuration.overrideFor(item.key).hidden, this.frameFor(item.key));
             this.remember(item);
         } catch (error) {
             this.logger.error(`Could not style the top bar icon "${item.key}"`, error);
@@ -225,8 +228,12 @@ export class PanelStyler {
 
     private frameFor(key: string): PanelFrame {
         const config = this.configuration.current;
-        const keepShape = PILL_ROLES.has(key.slice(PANEL_KEY_PREFIX.length));
-        return { radius: config.highlightRadius, highlight: config.hoverHighlight, keepShape, backgroundInset: this.backgroundInset() };
+        return { radius: config.highlightRadius, highlight: config.hoverHighlight, keepShape: this.isPill(key), backgroundInset: this.backgroundInset() };
+    }
+
+    /** One of the theme's colored pills (screen sharing, recording): it has a background of its own. */
+    private isPill(key: string): boolean {
+        return PILL_ROLES.has(key.slice(PANEL_KEY_PREFIX.length));
     }
 
     /** The theme's border above a top bar button (we never change the system button's top and bottom). */

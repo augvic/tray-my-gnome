@@ -58,17 +58,26 @@ export class StyleRows {
             return result;
         };
 
+        const iconColor = group(_('Icon color'),
+            _('Tint paints the icon in one color; the other filters adjust its own colors. The background is not affected.'),
+            ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']);
+        const backgroundColor = group(_('Background color'),
+            _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
+            ['backgroundColor', 'backgroundOpacity']);
         const groups = [
             group(_('Size and spacing'), '', ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']),
-            group(_('Icon color'), _('Tint paints the icon in one color; the other filters adjust its own colors. The background is not affected.'),
-                ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']),
-            group(_('Background color'), _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
-                ['backgroundColor', 'backgroundOpacity']),
+            group('', '', ['monochrome']),
+            iconColor,
+            backgroundColor,
         ];
 
         const syncAll = (): void => {
             for (const bound of rows.values())
                 bound.sync();
+            // Black and white takes the place of both color sections while on; they come back as they were.
+            const free = store.get('monochrome') !== true;
+            iconColor.set_sensitive(free);
+            backgroundColor.set_sensitive(free);
         };
         syncAll();
         const unwatch = store.watch(syncAll);
@@ -213,6 +222,11 @@ export class StyleRows {
             return { title: _('Color'), subtitle: '' };
         case 'backgroundOpacity':
             return { title: _('Opacity'), subtitle: _('0 keeps the icon’s own background, like the orange of screen sharing') };
+        case 'monochrome':
+            return {
+                title: _('Black and white'),
+                subtitle: _('White on a dark top bar, black on a light one, following the bar’s color. Icons with a background get the opposite color behind them. Takes the place of the icon and background colors below.'),
+            };
         }
     }
 }

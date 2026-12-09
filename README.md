@@ -71,6 +71,7 @@ Open any icon in the preferences to set:
 - **tint** — color, strength, and mode (*keep shading* or *solid color*);
 - **hue shift**, **saturation**, **brightness**, **contrast**, **invert**;
 - **background color** and its **opacity**, set apart from the icon's colors (filters, tint and opacity never touch the background) — it also replaces the theme's own, like the orange of the screen sharing pill; opacity 0 keeps the icon's own background. Every background sits at the same height as the theme's colored pills, whatever the icon;
+- **black and white** — the icon turns white on a dark top bar and black on a light one, judged from the bar's actual color (not the system's light/dark preference) and updated as soon as it changes. Icons with a background (the screen sharing and recording pills, or one you set) get the opposite color behind them. While on, it takes the place of the icon and background colors; turned off, those come back as they were;
 - **hidden**, **order**, and a **replacement picture** (any theme icon name).
 
 The filters run as a **GLSL shader on the GPU**, and an icon gets the shader only while one of its filters is active. Changed icons are marked *Custom Style* in the list, and each icon's page has its own *Restore defaults*. Every option also has a fixed arrow at the end of its row that puts that one option back to its default.

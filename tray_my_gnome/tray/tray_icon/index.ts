@@ -5,6 +5,7 @@ import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import { monochromeStyle, type BarTone } from '../../bar_tone/index.js';
 import type { ColorFilter } from '../../color_filter/index.js';
 import type { Configuration, IconStyle } from '../../configuration/index.js';
 import type { ItemCatalog } from '../../item_catalog/index.js';
@@ -35,6 +36,7 @@ export class TrayIcon {
         private readonly menuManager: PopupMenu.PopupMenuManager,
         private readonly frame: FrameStyler,
         private readonly colors: ColorFilter,
+        private readonly tone: BarTone,
     ) {
         this.icon = new St.Icon({ y_align: Clutter.ActorAlign.CENTER });
         this.label = new St.Label({ style_class: 'tray-my-gnome-label', y_align: Clutter.ActorAlign.CENTER });
@@ -88,7 +90,7 @@ export class TrayIcon {
         if (this.destroyed)
             return;
         const config = this.configuration.current;
-        const style = this.configuration.styleFor(this.item.key);
+        const style = monochromeStyle(this.configuration.styleFor(this.item.key), this.tone.current, false);
         this.bindMenu();
         this.frame.apply(this.actor, config, style);
         this.icon.icon_size = style.iconSize;

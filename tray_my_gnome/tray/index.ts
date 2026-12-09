@@ -5,6 +5,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
+import type { BarTone } from '../bar_tone/index.js';
 import type { ColorFilter } from '../color_filter/index.js';
 import type { Configuration, TrayConfiguration, TrayPosition } from '../configuration/index.js';
 import type { ItemCatalog } from '../item_catalog/index.js';
@@ -53,6 +54,8 @@ export class Tray {
         private readonly renderer: MenuRenderer,
         private readonly frame: FrameStyler,
         private readonly colors: ColorFilter,
+        /** The top bar's light or dark look, for icons in black and white. */
+        private readonly tone: BarTone,
         private readonly role: string,
         /** The extension's own icon (opens the preferences) and its picture. */
         private readonly opener: PreferencesOpener,
@@ -71,7 +74,7 @@ export class Tray {
         const config = this.configuration.current;
         Main.panel.addToStatusArea(this.role, this.button, config.index, config.position);
         this.applyContainerStyle(config);
-        this.insert(new SettingsIcon(this.settingsIconPath, this.opener, this.configuration, this.catalog, this.frame, this.colors));
+        this.insert(new SettingsIcon(this.settingsIconPath, this.opener, this.configuration, this.catalog, this.frame, this.colors, this.tone));
         this.updateVisibility();
     }
 
@@ -79,7 +82,7 @@ export class Tray {
         if (this.icons.has(item.uniqueId))
             return;
         this.insert(new TrayIcon(item, this.configuration, this.catalog, this.renderer, Main.panel.menuManager,
-            this.frame, this.colors));
+            this.frame, this.colors, this.tone));
         item.onChanged(() => this.updateVisibility());
     }
 
@@ -88,7 +91,7 @@ export class Tray {
     }
 
     addLegacy(icon: Shell.TrayIcon): void {
-        this.insert(new LegacyTrayIcon(icon, this.configuration, this.catalog, this.frame, this.colors));
+        this.insert(new LegacyTrayIcon(icon, this.configuration, this.catalog, this.frame, this.colors, this.tone));
     }
 
     removeLegacy(icon: Shell.TrayIcon): void {
@@ -106,6 +109,12 @@ export class Tray {
             icon.refresh();
         this.sort();
         this.updateVisibility();
+    }
+
+    /** Draws every icon again (e.g. the top bar turned light or dark). */
+    restyle(): void {
+        for (const icon of this.icons.values())
+            icon.refresh();
     }
 
     private insert(entry: TrayEntry): void {

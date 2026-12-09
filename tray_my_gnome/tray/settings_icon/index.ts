@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
+import { monochromeStyle, type BarTone } from '../../bar_tone/index.js';
 import type { ColorFilter } from '../../color_filter/index.js';
 import type { Configuration } from '../../configuration/index.js';
 import type { ItemCatalog } from '../../item_catalog/index.js';
@@ -35,6 +36,7 @@ export class SettingsIcon {
         private readonly catalog: ItemCatalog,
         private readonly frame: FrameStyler,
         private readonly colors: ColorFilter,
+        private readonly tone: BarTone,
     ) {
         this.picture = Gio.FileIcon.new(Gio.File.new_for_path(iconPath));
         this.icon = new St.Icon({ gicon: this.picture, y_align: Clutter.ActorAlign.CENTER });
@@ -58,7 +60,7 @@ export class SettingsIcon {
     refresh(): void {
         if (this.destroyed)
             return;
-        const style = this.configuration.styleFor(this.key);
+        const style = monochromeStyle(this.configuration.styleFor(this.key), this.tone.current, false);
         const iconName = this.configuration.overrideFor(this.key).iconName;
         this.frame.apply(this.actor, this.configuration.current, style);
         this.icon.icon_size = style.iconSize;

@@ -7,6 +7,7 @@ import System from 'system';
 const root = `${System.programPath.replace(/\/tests\/run\.js$/, '')}/build/tray_my_gnome`;
 const { OverridesCodec, cssColor } = await import(`file://${root}/configuration/index.js`);
 const { Configuration } = await import(`file://${root}/configuration/index.js`);
+const { monochromeStyle } = await import(`file://${root}/bar_tone/index.js`);
 const { SessionBus } = await import(`file://${root}/session_bus/index.js`);
 const { StatusNotifierWatcher, ItemDiscovery } = await import(`file://${root}/status_notifier_watcher/index.js`);
 
@@ -65,6 +66,22 @@ check('override merged', configuration.styleFor('app').iconSize === 24 && config
     && configuration.styleFor('app').paddingHorizontal === 6);
 check('panel icons only get what was set', JSON.stringify(configuration.panelStyleFor('app')) === '{"iconSize":24,"tintStrength":1}'
     && JSON.stringify(configuration.panelStyleFor('other')) === '{}');
+
+// ── Black and white (follows the top bar's tone) ────────────────────────
+const colored = { tintColor: '#ff0000', tintStrength: 0.5, saturation: 2, backgroundColor: '#00ff00', backgroundOpacity: 0 };
+check('monochrome off keeps the style', monochromeStyle(colored, 'light', false) === colored);
+const onLight = monochromeStyle({ ...colored, monochrome: true }, 'light', false);
+check('black icon on a light bar', onLight.tintColor === '#000000' && onLight.tintStrength === 1 && onLight.tintMode === 'solid'
+    && onLight.saturation === 1 && onLight.backgroundOpacity === 0);
+const onDark = monochromeStyle({ monochrome: true }, 'dark', false);
+check('white icon on a dark bar', onDark.tintColor === '#ffffff' && onDark.backgroundOpacity === 0);
+const pillLight = monochromeStyle({ monochrome: true }, 'light', true);
+check('pill on a light bar: black background, white icon', pillLight.backgroundColor === '#000000' && pillLight.backgroundOpacity === 1
+    && pillLight.tintColor === '#ffffff');
+const pillDark = monochromeStyle({ monochrome: true, backgroundOpacity: 0.4 }, 'dark', false);
+check('own background on a dark bar: white background, black icon', pillDark.backgroundColor === '#ffffff'
+    && pillDark.backgroundOpacity === 1 && pillDark.tintColor === '#000000');
+check('monochrome parsed', codec.parseOverrides('{"a":{"style":{"monochrome":true}}}').get('a').style.monochrome === true);
 
 // ── Fake tray app on its own connection (another "process") ──────────────
 const ITEM_XML = `<node><interface name="org.kde.StatusNotifierItem">

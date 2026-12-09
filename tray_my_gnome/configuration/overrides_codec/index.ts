@@ -19,6 +19,11 @@ export interface IconStyle {
     readonly backgroundColor: string;
     /** 0: no background of our own (the owner's stays, e.g. the orange screen sharing pill). */
     readonly backgroundOpacity: number;
+    /**
+     * Black or white, whichever stands out on the top bar's current color;
+     * takes the place of the icon and background colors while on.
+     */
+    readonly monochrome: boolean;
 }
 
 export type StyleProperty = keyof IconStyle;
@@ -56,6 +61,7 @@ export const STYLE_FIELDS: { readonly [P in StyleProperty]: StyleField } = {
     invert: { kind: 'boolean' },
     backgroundColor: { kind: 'color' },
     backgroundOpacity: { kind: 'double', min: 0, max: 1 },
+    monochrome: { kind: 'boolean' },
 };
 
 export const STYLE_PROPERTIES = Object.keys(STYLE_FIELDS) as StyleProperty[];
@@ -76,6 +82,7 @@ export const DEFAULT_STYLE: IconStyle = {
     invert: false,
     backgroundColor: '#3584e4',
     backgroundOpacity: 0,
+    monochrome: false,
 };
 
 /** A "#rrggbb" color with an opacity, as CSS. */

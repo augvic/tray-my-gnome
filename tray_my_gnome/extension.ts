@@ -4,6 +4,7 @@ import GLib from 'gi://GLib';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import { BarTone } from './bar_tone/index.js';
 import { ColorFilter } from './color_filter/index.js';
 import { Configuration, OverridesCodec } from './configuration/index.js';
 import { ItemCatalog } from './item_catalog/index.js';
@@ -19,6 +20,7 @@ import { FrameStyler, MenuRenderer, Tray } from './tray/index.js';
 /** Everything `enable()` builds, kept so `disable()` can take it apart in reverse. */
 interface Runtime {
     readonly configuration: Configuration;
+    readonly barTone: BarTone;
     readonly catalog: ItemCatalog;
     readonly tray: Tray;
     readonly panelStyler: PanelStyler;
@@ -53,11 +55,12 @@ export default class TrayMyGnomeExtension extends Extension {
         const watcher = new StatusNotifierWatcher(bus, new ItemDiscovery(bus), logger);
         const legacyTray = new LegacyTray(Main.panel, logger);
         const colors = new ColorFilter();
+        const barTone = new BarTone(Main.panel);
 
         // Adapters (top bar)
-        const tray = new Tray(configuration, catalog, new MenuRenderer(), new FrameStyler(), colors, this.uuid,
+        const tray = new Tray(configuration, catalog, new MenuRenderer(), new FrameStyler(), colors, barTone, this.uuid,
             this, `${this.path}/icons/tray-my-gnome-symbolic.svg`);
-        const panelStyler = new PanelStyler(configuration, catalog, colors, this.uuid, logger);
+        const panelStyler = new PanelStyler(configuration, catalog, colors, barTone, this.uuid, logger);
         const panelLayout = new PanelLayout();
 
         // Wiring
@@ -76,13 +79,19 @@ export default class TrayMyGnomeExtension extends Extension {
                 panelStyler.refreshTexts();
             }
         });
+        // Icons in black and white follow the bar when it turns light or dark.
+        barTone.onChanged(() => {
+            tray.restyle();
+            panelStyler.applyConfiguration();
+        });
+        barTone.start();
         tray.start();
         panelStyler.start();
         panelLayout.start(configuration.current.edgePadding);
         watcher.start();
         legacyTray.setEnabled(configuration.current.legacyTrayEnabled);
 
-        this.runtime = { configuration, catalog, tray, panelStyler, panelLayout, legacyTray, watcher };
+        this.runtime = { configuration, barTone, catalog, tray, panelStyler, panelLayout, legacyTray, watcher };
     }
 
     override disable(): void {
@@ -94,6 +103,7 @@ export default class TrayMyGnomeExtension extends Extension {
         runtime.panelLayout.destroy();
         runtime.panelStyler.destroy();
         runtime.tray.destroy();
+        runtime.barTone.destroy();
         runtime.catalog.destroy();
         runtime.configuration.destroy();
         useTranslator(null);
