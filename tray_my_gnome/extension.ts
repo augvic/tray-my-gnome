@@ -6,6 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { BarTone } from './bar_tone/index.js';
 import { ColorFilter } from './color_filter/index.js';
+import { InkDetector } from './color_filter/ink_detector/index.js';
 import { Configuration, OverridesCodec } from './configuration/index.js';
 import { ItemCatalog } from './item_catalog/index.js';
 import { LegacyTray } from './legacy_tray/index.js';
@@ -54,7 +55,7 @@ export default class TrayMyGnomeExtension extends Extension {
         const catalog = new ItemCatalog(settings, codec, `${GLib.get_user_cache_dir()}/tray-my-gnome/icons`, logger);
         const watcher = new StatusNotifierWatcher(bus, new ItemDiscovery(bus), logger);
         const legacyTray = new LegacyTray(Main.panel, logger);
-        const colors = new ColorFilter();
+        const colors = new ColorFilter(new InkDetector());
         const barTone = new BarTone(Main.panel);
 
         // Adapters (top bar)

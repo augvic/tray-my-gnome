@@ -8,6 +8,8 @@ const root = `${System.programPath.replace(/\/tests\/run\.js$/, '')}/build/tray_
 const { OverridesCodec, cssColor } = await import(`file://${root}/configuration/index.js`);
 const { Configuration } = await import(`file://${root}/configuration/index.js`);
 const { monochromeStyle } = await import(`file://${root}/bar_tone/index.js`);
+const { InkDetector } = await import(`file://${root}/color_filter/ink_detector/index.js`);
+const GdkPixbuf = (await import('gi://GdkPixbuf')).default;
 const { SessionBus } = await import(`file://${root}/session_bus/index.js`);
 const { StatusNotifierWatcher, ItemDiscovery } = await import(`file://${root}/status_notifier_watcher/index.js`);
 
@@ -196,6 +198,27 @@ check('icon removed when its app quits', await until(() => removed.some(entry =>
 
 watcher.destroy();
 early.connection.close_sync(null);
+
+// Icons drawn with a dark rim: a solid tint must leave the rim out.
+function icon(paint) {
+    const size = 32;
+    const data = new Uint8Array(size * size * 4);
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const [r, g, b, a] = paint(Math.hypot(x - 15.5, y - 15.5));
+            data.set([r, g, b, a], (y * size + x) * 4);
+        }
+    }
+    return GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(data), GdkPixbuf.Colorspace.RGB, true, 8, size, size, size * 4);
+}
+const ink = new InkDetector();
+check('white drawing in a black rim is outlined',
+    ink.outlined(icon(d => d < 10 ? [255, 255, 255, 255] : d < 13 ? [0, 0, 0, 160] : [0, 0, 0, 0])));
+check('plain white drawing is not outlined', !ink.outlined(icon(d => d < 12 ? [255, 255, 255, 255] : [0, 0, 0, 0])));
+check('plain black drawing is not outlined', !ink.outlined(icon(d => d < 12 ? [0, 0, 0, 255] : [0, 0, 0, 0])));
+check('dark center in a light ring is not outlined',
+    !ink.outlined(icon(d => d < 8 ? [0, 0, 0, 255] : d < 13 ? [200, 60, 40, 255] : [0, 0, 0, 0])));
+check('no icon, no outline', !ink.hasDarkOutline(null));
 
 print(`${passed} passed, ${failures} failed`);
 System.exit(failures === 0 ? 0 : 1);
