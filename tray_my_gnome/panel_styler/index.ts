@@ -54,8 +54,8 @@ const PILL_ROLES = new Set(['screenRecording', 'screenSharing']);
 export class PanelStyler {
     private readonly items = new Map<string, PanelItem>();
     private readonly hooks: Array<[Clutter.Actor, number]> = [];
-    /** The boxes whose gap between icons we set, with the inline style they had before. */
-    private readonly spacedBoxes = new Map<St.BoxLayout, string | null>();
+    /** The gap this extension added to each box's inline style, to take off again and nothing else. */
+    private readonly spacedBoxes = new Map<St.BoxLayout, string>();
     /** Top bar buttons whose wrapper follows their visibility, with the handler doing it. */
     private readonly syncedContainers = new Map<PanelButton, number>();
     private rescanSource = 0;
@@ -112,8 +112,8 @@ export class PanelStyler {
         for (const item of this.items.values())
             item.release();
         this.items.clear();
-        for (const [box, style] of this.spacedBoxes) {
-            box.set_style(style);
+        for (const box of this.spacedBoxes.keys()) {
+            this.setOwnSpacing(box, '');
             box.queue_relayout();
         }
         this.spacedBoxes.clear();
@@ -157,12 +157,27 @@ export class PanelStyler {
         for (const box of targets) {
             if (!box)
                 continue;
-            if (!this.spacedBoxes.has(box))
-                this.spacedBoxes.set(box, box.get_style());
-            const original = this.spacedBoxes.get(box) ?? '';
-            box.set_style(`${original} spacing: ${spacing}px;`.trim());
+            this.setOwnSpacing(box, `spacing: ${spacing}px;`);
             box.queue_relayout();
         }
+    }
+
+    /**
+     * Replaces only this extension's gap in the box's inline style. Other extensions style the bar's sections inline
+     * too (Theme My GNOME's floating islands) and change it later: what they have there now is kept, not what they had
+     * when the gap was first set.
+     */
+    private setOwnSpacing(box: St.BoxLayout, style: string): void {
+        const previous = this.spacedBoxes.get(box) ?? '';
+        let others = box.get_style() ?? '';
+        if (previous !== '' && others.includes(previous))
+            others = others.replace(previous, '');
+        const next = `${others.trim()} ${style}`.trim();
+        box.set_style(next === '' ? null : next);
+        if (style === '')
+            this.spacedBoxes.delete(box);
+        else
+            this.spacedBoxes.set(box, style);
     }
 
     /** New or removed buttons (extensions enabled/disabled, indicators added later) trigger a new scan. */
