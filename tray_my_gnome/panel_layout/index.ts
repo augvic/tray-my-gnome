@@ -13,6 +13,11 @@ interface PanelBoxes {
 
 type Section = 'left' | 'center' | 'right';
 
+/** On the top bar while Theme My GNOME draws its sections as floating islands (its top_bar ISLANDS_CLASS). */
+const ISLANDS_CLASS = 'theme-my-gnome-islands';
+/** The gap kept between islands: the one Theme My GNOME holds a floating bar from the screen's edges with. */
+const ISLAND_GAP = 8;
+
 /** Where each section goes, from the panel's start edge (left in left-to-right languages). */
 interface Placement {
     readonly left: readonly [number, number];
@@ -54,6 +59,7 @@ class SectionConstraint extends Clutter.Constraint {
 export class PanelLayout {
     private readonly constraints: Array<[Clutter.Actor, Clutter.Constraint]> = [];
     private padding = 0;
+    private styleClassId = 0;
 
     start(padding: number): void {
         this.padding = padding;
@@ -68,6 +74,8 @@ export class PanelLayout {
             box.add_constraint(constraint);
             this.constraints.push([box, constraint]);
         }
+        // Islands come and go with Theme My GNOME's settings: the gap between them with them.
+        this.styleClassId = Main.panel.connect('notify::style-class', () => Main.panel.queue_relayout());
         Main.panel.queue_relayout();
     }
 
@@ -79,6 +87,9 @@ export class PanelLayout {
     }
 
     destroy(): void {
+        if (this.styleClassId)
+            Main.panel.disconnect(this.styleClassId);
+        this.styleClassId = 0;
         for (const [actor, constraint] of this.constraints)
             actor.remove_constraint(constraint);
         this.constraints.length = 0;
@@ -89,6 +100,9 @@ export class PanelLayout {
      * The shell's own rules (clock centered on the work area, each side
      * at most half of what is left), then the edge padding, then the
      * right section kept whole: it may take room from the clock's side.
+     * Drawn as floating islands, the sections keep a gap between them as
+     * they near each other, so a growing right island pushes the clock
+     * aside without touching it.
      */
     private place(width: number): Placement {
         const boxes = Main.panel as unknown as PanelBoxes;
@@ -101,12 +115,13 @@ export class PanelLayout {
         const rightWidth = Math.min(rightNatural, width - 2 * padding);
         const rightStart = width - padding - rightWidth;
 
+        const gap = Main.panel.has_style_class_name(ISLANDS_CLASS) ? ISLAND_GAP : 0;
         let centerStart = Math.ceil(sideWidth);
         // The clock moves aside only when the right section would cover it.
-        centerStart = Math.max(padding, Math.min(centerStart, rightStart - centerNatural));
+        centerStart = Math.max(padding, Math.min(centerStart, rightStart - gap - centerNatural));
         const centerEnd = centerStart + centerNatural;
 
-        const leftEnd = Math.max(padding, Math.min(padding + leftNatural, Math.floor(sideWidth), centerStart));
+        const leftEnd = Math.max(padding, Math.min(padding + leftNatural, Math.floor(sideWidth), centerStart - gap));
         return {
             left: [padding, leftEnd],
             center: [centerStart, centerEnd],
