@@ -1,4 +1,5 @@
 import Gio from 'gi://Gio';
+import type St from 'gi://St';
 import GLib from 'gi://GLib';
 
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -56,7 +57,8 @@ export default class TrayMyGnomeExtension extends Extension {
         const watcher = new StatusNotifierWatcher(bus, new ItemDiscovery(bus), logger);
         const legacyTray = new LegacyTray(Main.panel, logger);
         const colors = new ColorFilter(new InkDetector());
-        const barTone = new BarTone(Main.panel);
+        const barTone = new BarTone(Main.panel,
+            () => (Main.panel.statusArea as Record<string, unknown>)['quickSettings'] as St.Widget | undefined ?? null);
 
         // Adapters (top bar)
         const tray = new Tray(configuration, catalog, new MenuRenderer(), new FrameStyler(), colors, barTone, this.uuid,
@@ -80,7 +82,7 @@ export default class TrayMyGnomeExtension extends Extension {
                 panelStyler.refreshTexts();
             }
         });
-        // Icons in black and white follow the bar when it turns light or dark.
+        // Icons in black and white or in the text color follow the bar's look.
         barTone.onChanged(() => {
             tray.restyle();
             panelStyler.applyConfiguration();

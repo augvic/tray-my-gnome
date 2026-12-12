@@ -70,19 +70,30 @@ check('panel icons only get what was set', JSON.stringify(configuration.panelSty
     && JSON.stringify(configuration.panelStyleFor('other')) === '{}');
 
 // ── Black and white (follows the top bar's tone) ────────────────────────
+const light = { tone: 'light', background: '#fafafa', text: '#000000' };
+const dark = { tone: 'dark', background: '#102040', text: '#a0c8ff' };
 const colored = { tintColor: '#ff0000', tintStrength: 0.5, saturation: 2, backgroundColor: '#00ff00', backgroundOpacity: 0 };
-check('monochrome off keeps the style', monochromeStyle(colored, 'light', false) === colored);
-const onLight = monochromeStyle({ ...colored, monochrome: true }, 'light', false);
-check('black icon on a light bar', onLight.tintColor === '#000000' && onLight.tintStrength === 1 && onLight.tintMode === 'solid'
+check('monochrome off keeps the style', monochromeStyle(colored, light, false) === colored);
+const onLight = monochromeStyle({ ...colored, monochrome: true }, light, false);
+check('black icon on a light bar', onLight.tintColor === '#000000' && onLight.tintStrength === 1 && onLight.tintMode === 'shapes'
     && onLight.saturation === 1 && onLight.backgroundOpacity === 0);
-const onDark = monochromeStyle({ monochrome: true }, 'dark', false);
+const onDark = monochromeStyle({ monochrome: true }, dark, false);
 check('white icon on a dark bar', onDark.tintColor === '#ffffff' && onDark.backgroundOpacity === 0);
-const pillLight = monochromeStyle({ monochrome: true }, 'light', true);
+const pillLight = monochromeStyle({ monochrome: true }, light, true);
 check('pill on a light bar: black background, white icon', pillLight.backgroundColor === '#000000' && pillLight.backgroundOpacity === 1
     && pillLight.tintColor === '#ffffff');
-const pillDark = monochromeStyle({ monochrome: true, backgroundOpacity: 0.4 }, 'dark', false);
+const pillDark = monochromeStyle({ monochrome: true, backgroundOpacity: 0.4 }, dark, false);
 check('own background on a dark bar: white background, black icon', pillDark.backgroundColor === '#ffffff'
     && pillDark.backgroundOpacity === 1 && pillDark.tintColor === '#000000');
+const following = monochromeStyle({ ...colored, followTextColor: true }, dark, false);
+check('text color keeps the shapes', following.tintMode === 'shapes' && following.tintStrength === 1
+    && following.saturation === 1 && following.tintColor === '#a0c8ff' && following.backgroundOpacity === 0);
+const pillText = monochromeStyle({ followTextColor: true }, dark, true);
+check('pill in the text color: text background, icon in the bar color', pillText.backgroundColor === '#a0c8ff'
+    && pillText.backgroundOpacity === 1 && pillText.tintColor === '#102040');
+check('black and white wins over the text color',
+    monochromeStyle({ monochrome: true, followTextColor: true }, dark, false).tintColor === '#ffffff');
+check('text color parsed', codec.parseOverrides('{"a":{"style":{"followTextColor":true,"tintMode":"shapes"}}}').get('a').style.tintMode === 'shapes');
 check('monochrome parsed', codec.parseOverrides('{"a":{"style":{"monochrome":true}}}').get('a').style.monochrome === true);
 
 // ── Fake tray app on its own connection (another "process") ──────────────
@@ -218,6 +229,10 @@ check('plain white drawing is not outlined', !ink.outlined(icon(d => d < 12 ? [2
 check('plain black drawing is not outlined', !ink.outlined(icon(d => d < 12 ? [0, 0, 0, 255] : [0, 0, 0, 0])));
 check('dark center in a light ring is not outlined',
     !ink.outlined(icon(d => d < 8 ? [0, 0, 0, 255] : d < 13 ? [200, 60, 40, 255] : [0, 0, 0, 0])));
+const twoTone = ink.shadeRange(icon(d => d < 6 ? [255, 255, 255, 255] : d < 13 ? [23, 93, 220, 255] : [0, 0, 0, 0]));
+check('two-tone icon has a brightness range', twoTone.shadeHigh > 0.9 && twoTone.shadeLow < 0.4, JSON.stringify(twoTone));
+const oneTone = ink.shadeRange(icon(d => d < 12 ? [200, 200, 200, 255] : [0, 0, 0, 0]));
+check('single-tone icon has a flat range', oneTone.shadeHigh - oneTone.shadeLow < 0.05, JSON.stringify(oneTone));
 check('no icon, no outline', !ink.hasDarkOutline(null));
 
 print(`${passed} passed, ${failures} failed`);

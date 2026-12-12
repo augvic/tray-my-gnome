@@ -1,4 +1,4 @@
-export const TINT_MODES = ['multiply', 'solid'] as const;
+export const TINT_MODES = ['multiply', 'solid', 'shapes'] as const;
 export type TintMode = (typeof TINT_MODES)[number];
 
 /** How one icon looks: every field has a global value and may be overridden per icon. */
@@ -24,6 +24,11 @@ export interface IconStyle {
      * takes the place of the icon and background colors while on.
      */
     readonly monochrome: boolean;
+    /**
+     * The icon in the top bar's text color (the one symbolic icons take),
+     * keeping the shapes drawn inside it; takes the place of the icon colors while on.
+     */
+    readonly followTextColor: boolean;
 }
 
 export type StyleProperty = keyof IconStyle;
@@ -62,6 +67,7 @@ export const STYLE_FIELDS: { readonly [P in StyleProperty]: StyleField } = {
     backgroundColor: { kind: 'color' },
     backgroundOpacity: { kind: 'double', min: 0, max: 1 },
     monochrome: { kind: 'boolean' },
+    followTextColor: { kind: 'boolean' },
 };
 
 export const STYLE_PROPERTIES = Object.keys(STYLE_FIELDS) as StyleProperty[];
@@ -83,6 +89,7 @@ export const DEFAULT_STYLE: IconStyle = {
     backgroundColor: '#3584e4',
     backgroundOpacity: 0,
     monochrome: false,
+    followTextColor: false,
 };
 
 /** A "#rrggbb" color with an opacity, as CSS. */

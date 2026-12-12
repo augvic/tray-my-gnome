@@ -42,7 +42,7 @@
     </key>
     <key name="item-overrides" type="s">
       <default>'{}'</default>
-      <summary>JSON object: icon key → { hidden, iconName, style: { iconSize, paddingHorizontal, paddingVertical, opacity, hueShift, saturation, brightness, contrast, tintColor, tintStrength, tintMode, invert } }</summary>
+      <summary>JSON object: icon key → { hidden, iconName, style: { iconSize, paddingHorizontal, paddingVertical, opacity, hueShift, saturation, brightness, contrast, tintColor, tintStrength, tintMode, invert, backgroundColor, backgroundOpacity, monochrome, followTextColor } }</summary>
     </key>
     <key name="known-items" type="s">
       <default>'[]'</default>

@@ -66,7 +66,7 @@ export class StyleRows {
             ['backgroundColor', 'backgroundOpacity']);
         const groups = [
             group(_('Size and spacing'), '', ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']),
-            group('', '', ['monochrome']),
+            group('', '', ['monochrome', 'followTextColor']),
             iconColor,
             backgroundColor,
         ];
@@ -74,10 +74,14 @@ export class StyleRows {
         const syncAll = (): void => {
             for (const bound of rows.values())
                 bound.sync();
-            // Black and white takes the place of both color sections while on; they come back as they were.
-            const free = store.get('monochrome') !== true;
-            iconColor.set_sensitive(free);
-            backgroundColor.set_sensitive(free);
+            // Black and white and the text color take the place of both color sections while on; they
+            // come back as they were. Black and white wins over the text color.
+            const monochrome = store.get('monochrome') === true;
+            const followText = store.get('followTextColor') === true;
+            iconColor.set_sensitive(!monochrome && !followText);
+            backgroundColor.set_sensitive(!monochrome && !followText);
+            rows.get('followTextColor')?.row.set_sensitive(!monochrome);
+            rows.get('monochrome')?.row.set_sensitive(!followText || monochrome);
         };
         syncAll();
         const unwatch = store.watch(syncAll);
@@ -187,6 +191,8 @@ export class StyleRows {
             return _('Keep shading');
         case 'solid':
             return _('Solid color');
+        case 'shapes':
+            return _('Keep shapes');
         default:
             return choice;
         }
@@ -207,7 +213,10 @@ export class StyleRows {
         case 'tintStrength':
             return { title: _('Tint strength'), subtitle: _('0 keeps the original colors, 1 applies the tint fully') };
         case 'tintMode':
-            return { title: _('Tint mode'), subtitle: _('Keep shading multiplies the tint by the icon’s brightness') };
+            return {
+                title: _('Tint mode'),
+                subtitle: _('Keep shading multiplies the tint by the icon’s brightness; keep shapes paints the whole icon in the tint, with its darker parts fainter'),
+            };
         case 'hueShift':
             return { title: _('Hue shift'), subtitle: _('Rotates every color around the color wheel, in degrees') };
         case 'saturation':
@@ -226,6 +235,11 @@ export class StyleRows {
             return {
                 title: _('Black and white'),
                 subtitle: _('White on a dark top bar, black on a light one, following the bar’s color. Icons with a background get the opposite color behind them. Takes the place of the icon and background colors below.'),
+            };
+        case 'followTextColor':
+            return {
+                title: _('Follow the system text color'),
+                subtitle: _('Paints the icon in the top bar’s text color, like the symbolic icons beside it, keeping the shapes drawn inside it. Icons with a background get it in the text color, with the icon in the bar’s color. Takes the place of the icon and background colors below.'),
             };
         }
     }
