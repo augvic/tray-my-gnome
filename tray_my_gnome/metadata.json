@@ -5,6 +5,6 @@
   "shell-version": ["51"],
   "settings-schema": "org.gnome.shell.extensions.tray-my-gnome",
   "gettext-domain": "tray-my-gnome",
-  "version-name": "1.0.1",
+  "version-name": "1.0.2",
   "url": "https://github.com/augvic/tray-my-gnome"
 }
