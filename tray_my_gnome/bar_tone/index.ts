@@ -96,6 +96,10 @@ export class BarTone {
     start(): void {
         // Theme changes, the overview's see-through bar and similar all restyle the bar.
         this.hooks.push([this.bar, this.bar.connect('style-changed', () => this.update())]);
+        // The theme restyles Quick Settings after the bar: its text color is measured again once it has been.
+        const text = this.textSource();
+        if (text)
+            this.hooks.push([text, text.connect('style-changed', () => this.update())]);
         const settings = St.Settings.get();
         this.hooks.push([settings, settings.connect('notify::color-scheme', () => this.update())]);
         this.update();
@@ -127,7 +131,9 @@ export class BarTone {
 
     private measure(): BarLook {
         const backdrop = St.Settings.get().color_scheme === St.SystemColorScheme.PREFER_LIGHT ? LIGHT_BACKDROP : DARK_BACKDROP;
-        const node = this.surface().peek_theme_node();
+        // get_theme_node() rather than peek_theme_node(): after a theme change the bar is restyled before its
+        // buttons, and peek would still return their old look, so the icons would keep the old text color.
+        const node = this.surface().get_theme_node();
         let background = backdrop;
         if (node) {
             let color = this.rgba(node.get_background_color());
@@ -138,7 +144,7 @@ export class BarTone {
             background = this.over(color, backdrop);
         }
         const tone = this.toneOf(background);
-        const textNode = this.textSource()?.peek_theme_node();
+        const textNode = this.textSource()?.get_theme_node();
         const text = textNode ? this.hex(this.rgba(textNode.get_foreground_color())) : tone === 'light' ? BLACK : WHITE;
         return { tone, background: this.hex(background), text };
     }
