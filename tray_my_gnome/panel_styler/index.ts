@@ -227,7 +227,7 @@ export class PanelStyler {
                 item.apply({}, false, this.frameFor(item.key));
                 return;
             }
-            const style = textColorStyle(this.configuration.panelStyleFor(item.key), this.tone.current, this.isPill(item.key));
+            const style = textColorStyle(this.configuration.current.followTextColor, this.configuration.panelStyleFor(item.key), this.tone.current, this.isPill(item.key));
             item.apply(style, this.configuration.overrideFor(item.key).hidden, this.frameFor(item.key));
             this.remember(item);
         } catch (error) {

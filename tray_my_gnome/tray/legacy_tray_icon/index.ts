@@ -81,7 +81,7 @@ export class LegacyTrayIcon {
     refresh(): void {
         if (this.destroyed)
             return;
-        const style = textColorStyle(this.configuration.styleFor(this.key), this.tone.current, false);
+        const style = textColorStyle(this.configuration.current.followTextColor, this.configuration.styleFor(this.key), this.tone.current, false);
         const iconName = this.configuration.overrideFor(this.key).iconName;
         const scale = St.ThemeContext.get_for_stage(global.stage as Clutter.Stage).scale_factor;
         this.frame.apply(this.actor, this.configuration.current, style);

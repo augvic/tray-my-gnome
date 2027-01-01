@@ -60,6 +60,7 @@ It replaces the *AppIndicator and KStatusNotifierItem Support* extension; only o
 ### The whole top bar
 - **The other top bar icons** too: the system's (network, volume, power…) and other extensions' (clipboard, monitors, update notifiers…). They stay where their owners put them and keep their own look, except for what you change. Everything is put back when the extension is disabled.
 - **Hover highlight and its corner radius**, and the **gap between icons**, apply to the whole bar: tray icons, other extensions' buttons (also those made of several buttons, like Astra Monitor's one per monitor), the system button and the screen sharing and recording pills.
+- **Follow the system text color**: one switch paints every icon in the bar's text color, like the symbolic icons, keeping the shapes drawn inside each one, and updates them as soon as the theme changes it. Icons with a background (the screen sharing and recording pills, or one you set) get it in the text color, with the icon in the bar's color. While on, it takes the place of each icon's own colors; turned off, those come back as they were.
 - **Even spacing everywhere**: an icon's horizontal padding is the distance from its frame's edge to its *picture*, whatever drew it. The extension measures where each picture really is and corrects for the theme's own margins, so the distance between any two neighbors is exactly *padding + gap + padding* (12 px + gap by default).
 - **Padding at the bar's ends**: empty space between the screen's left and right edges and the first and last icons (activities, power…).
 - **Nothing pushed off screen**: when the right side of the bar fills up (e.g. the screen sharing indicator appears while OBS records), the clock moves aside instead of the last icons — the system menu with power — disappearing past the screen's edge.
@@ -71,13 +72,12 @@ Open any icon in the preferences to set:
 - **tint** — color, strength, and mode (*keep shading* or *solid color*);
 - **hue shift**, **saturation**, **brightness**, **contrast**, **invert**;
 - **background color** and its **opacity**, set apart from the icon's colors (filters, tint and opacity never touch the background) — it also replaces the theme's own, like the orange of the screen sharing pill; opacity 0 keeps the icon's own background. Every background sits at the same height as the theme's colored pills, whatever the icon;
-- **follow the system text color** — the icon takes the top bar's text color, like the symbolic icons beside it, keeping the shapes drawn inside it, and is updated as soon as the theme changes it. Icons with a background (the screen sharing and recording pills, or one you set) get it in the text color, with the icon in the bar's color. While on, it takes the place of the icon and background colors; turned off, those come back as they were;
 - **hidden**, **order**, and a **replacement picture** (any theme icon name).
 
 The filters run as a **GLSL shader on the GPU**, and an icon gets the shader only while one of its filters is active. Changed icons are marked *Custom Style* in the list, and each icon's page has its own *Restore defaults*. Every option also has a fixed arrow at the end of its row that puts that one option back to its default.
 
 ### Preferences
-- A single page: *Restore defaults* (every icon), the **gap between icons**, the **padding at the bar's ends**, the **highlight corner radius**, then the list of every icon seen so far.
+- A single page: *Restore defaults* (every icon), the **gap between icons**, the **padding at the bar's ends**, the **highlight corner radius**, **follow the system text color**, then the list of every icon seen so far.
 - The same **color picker** as [Tiling My GNOME](https://github.com/augvic/tiling-my-gnome): saturation/value field, hue, hex and a quick palette.
 - A **conflict detector**: when *AppIndicator and KStatusNotifierItem Support* is enabled, a button turns it off for you.
 - **Its own tray icon** — a click opens the preferences. It can be styled, moved or hidden like any other tray icon (it is listed as *Tray My GNOME*).
@@ -94,6 +94,7 @@ The filters run as a **GLSL shader on the GPU**, and an icon gets the shader onl
 | Vertical padding | ✓ | ✓ | — (buttons fill the bar) | — |
 | Opacity, tint, hue, saturation, brightness, contrast, invert | ✓ | ✓ | ✓ | ✓ |
 | Background color and opacity | ✓ | ✓ | ✓ | ✓ |
+| Follow the system text color | ✓ | ✓ | ✓ | ✓ |
 | Gap, hover highlight, corner radius | ✓ | ✓ | ✓ | ✓ (system button) |
 | Click actions, scrolling, labels | ✓ | clicks go to the app | — (their own) | — (their own) |
 

@@ -22,6 +22,11 @@ export interface TrayConfiguration {
     readonly iconSpacing: number;
     /** Empty space at both ends of the top bar. */
     readonly edgePadding: number;
+    /**
+     * Every icon in the top bar's text color, keeping the shapes drawn inside
+     * it; takes the place of the icon and background colors while on.
+     */
+    readonly followTextColor: boolean;
     readonly showLabels: boolean;
     readonly hoverHighlight: boolean;
     readonly highlightRadius: number;
@@ -124,6 +129,7 @@ export class Configuration {
             language: s.get_string('language'),
             iconSpacing: s.get_int('icon-spacing'),
             edgePadding: s.get_int('edge-padding'),
+            followTextColor: s.get_boolean('follow-text-color'),
             highlightRadius: s.get_int('highlight-radius'),
             itemOrder: s.get_strv('item-order'),
             overrides: this.codec.parseOverrides(s.get_string('item-overrides')),
@@ -134,6 +140,7 @@ export class Configuration {
 export {
     cssColor, DEFAULT_STYLE, EMPTY_OVERRIDE, ITEM_KINDS, OverridesCodec, STYLE_FIELDS, STYLE_PROPERTIES, TINT_MODES,
 } from './overrides_codec/index.js';
+export { SettingsMigration } from './settings_migration/index.js';
 export type {
     IconStyle, ItemKind, ItemOverride, KnownItem, StyleField, StyleOverrides, StyleProperty, StyleValue, TintMode,
 } from './overrides_codec/index.js';

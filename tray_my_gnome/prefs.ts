@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import { OverridesCodec } from './configuration/index.js';
+import { OverridesCodec, SettingsMigration } from './configuration/index.js';
 import {
     ColorPicker, ConflictDetector, DefaultsReset, IconPreview, ItemPage, ItemSettings, ItemsPage,
     Preferences, RowFactory, ScrollKeeper, StyleRows,
@@ -21,6 +21,7 @@ export default class TrayMyGnomePreferences extends ExtensionPreferences {
         useTranslator(translator);
 
         const codec = new OverridesCodec();
+        new SettingsMigration(settings, codec).run();
         const rows = new RowFactory(settings);
         const styleRows = new StyleRows(rows, new ColorPicker());
         const itemSettings = new ItemSettings(settings, codec);

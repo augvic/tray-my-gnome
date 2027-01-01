@@ -90,7 +90,7 @@ export class TrayIcon {
         if (this.destroyed)
             return;
         const config = this.configuration.current;
-        const style = textColorStyle(this.configuration.styleFor(this.item.key), this.tone.current, false);
+        const style = textColorStyle(this.configuration.current.followTextColor, this.configuration.styleFor(this.item.key), this.tone.current, false);
         this.bindMenu();
         this.frame.apply(this.actor, config, style);
         this.icon.icon_size = style.iconSize;

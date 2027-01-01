@@ -8,7 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { BarTone } from './bar_tone/index.js';
 import { ColorFilter } from './color_filter/index.js';
 import { InkDetector } from './color_filter/ink_detector/index.js';
-import { Configuration, OverridesCodec } from './configuration/index.js';
+import { Configuration, OverridesCodec, SettingsMigration } from './configuration/index.js';
 import { ItemCatalog } from './item_catalog/index.js';
 import { LegacyTray } from './legacy_tray/index.js';
 import { Logger } from './logger/index.js';
@@ -46,6 +46,7 @@ export default class TrayMyGnomeExtension extends Extension {
         const logger = new Logger('tray-my-gnome');
         const settings = this.getSettings();
         const codec = new OverridesCodec();
+        new SettingsMigration(settings, codec).run();
         const configuration = new Configuration(settings, codec);
         const translator = new Translator(`${this.path}/locale`, 'tray-my-gnome');
         translator.setLanguage(configuration.current.language);

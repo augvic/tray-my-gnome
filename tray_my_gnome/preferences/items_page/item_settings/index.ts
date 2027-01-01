@@ -5,7 +5,7 @@ import {
     type StyleProperty, type StyleValue,
 } from '../../../configuration/index.js';
 
-const WATCHED_KEYS = new Set(['known-items', 'item-order', 'item-overrides']);
+const WATCHED_KEYS = new Set(['known-items', 'item-order', 'item-overrides', 'follow-text-color']);
 
 /**
  * ItemSettings — reads and changes what the user set for individual
@@ -41,6 +41,11 @@ export class ItemSettings {
 
     override(key: string): ItemOverride {
         return this.overrides().get(key) ?? EMPTY_OVERRIDE;
+    }
+
+    /** Whether every icon takes the top bar's text color, in place of its own colors. */
+    get followsTextColor(): boolean {
+        return this.settings.get_boolean('follow-text-color');
     }
 
     /** Moves a tray icon one place earlier (-1) or later (+1), fixing the order of all of them. */
@@ -83,7 +88,7 @@ export class ItemSettings {
 
     /** Every icon back to its default look, shown and in arrival order; the shared settings too. */
     restoreDefaults(): void {
-        for (const key of ['item-overrides', 'item-order', 'icon-spacing', 'edge-padding', 'highlight-radius'])
+        for (const key of ['item-overrides', 'item-order', 'icon-spacing', 'edge-padding', 'highlight-radius', 'follow-text-color'])
             this.settings.reset(key);
     }
 

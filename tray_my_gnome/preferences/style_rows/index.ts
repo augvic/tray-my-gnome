@@ -17,6 +17,8 @@ export interface StyleStore {
     set(property: StyleProperty, value: StyleValue): void;
     /** Back to the default value. */
     reset(property: StyleProperty): void;
+    /** Whether the text color takes the place of the icon and background colors. */
+    readonly colorsReplaced: boolean;
     /** Calls `listener` after any value changed; returns a function that stops it. */
     watch(listener: () => void): () => void;
 }
@@ -46,43 +48,44 @@ export class StyleRows {
         private readonly colorPicker: ColorPicker,
     ) {}
 
-    build(store: StyleStore, excluded: readonly StyleProperty[] = []): Adw.PreferencesGroup[] {
+    /** Adds the size, spacing and opacity rows to the page's `icon` group; returns the color groups that go after it. */
+    build(store: StyleStore, icon: Adw.PreferencesGroup, excluded: readonly StyleProperty[] = []): Adw.PreferencesGroup[] {
         const rows = new Map<StyleProperty, BoundRow>();
-        const group = (title: string, description: string, properties: StyleProperty[]): Adw.PreferencesGroup => {
-            const result = new Adw.PreferencesGroup({ title, description });
+        const fill = (group: Adw.PreferencesGroup, properties: StyleProperty[]): Adw.PreferencesGroup => {
             for (const property of properties.filter(candidate => !excluded.includes(candidate))) {
                 const bound = this.row(store, property);
                 rows.set(property, bound);
-                result.add(bound.row);
+                group.add(bound.row);
             }
-            return result;
+            return group;
         };
 
-        const iconColor = group(_('Icon color'),
-            _('Tint paints the icon in one color; the other filters adjust its own colors. The background is not affected.'),
-            ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']);
-        const backgroundColor = group(_('Background color'),
-            _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
-            ['backgroundColor', 'backgroundOpacity']);
-        const groups = [
-            group(_('Size and spacing'), '', ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']),
-            group('', '', ['followTextColor']),
-            iconColor,
-            backgroundColor,
-        ];
+        fill(icon, ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']);
+        const iconColor = fill(new Adw.PreferencesGroup({
+            title: _('Icon color'),
+            description: _('Tint paints the icon in one color; the other filters adjust its own colors. The background is not affected.'),
+        }), ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']);
+        const backgroundColor = fill(new Adw.PreferencesGroup({
+            title: _('Background color'),
+            description: _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
+        }), ['backgroundColor', 'backgroundOpacity']);
+
+        const colorGroups = [iconColor, backgroundColor].map(group => [group, group.get_description() ?? ''] as const);
 
         const syncAll = (): void => {
             for (const bound of rows.values())
                 bound.sync();
             // The text color takes the place of both color sections while on; they come back as they were.
-            const followText = store.get('followTextColor') === true;
-            iconColor.set_sensitive(!followText);
-            backgroundColor.set_sensitive(!followText);
+            const replaced = store.colorsReplaced;
+            for (const [group, description] of colorGroups) {
+                group.set_sensitive(!replaced);
+                group.set_description(replaced ? _('Not in use while “Follow the system text color” is on in the global settings.') : description);
+            }
         };
         syncAll();
         const unwatch = store.watch(syncAll);
-        groups[0]?.connect('destroy', unwatch);
-        return groups;
+        icon.connect('destroy', unwatch);
+        return [iconColor, backgroundColor];
     }
 
     private row(store: StyleStore, property: StyleProperty): BoundRow {
@@ -227,11 +230,6 @@ export class StyleRows {
             return { title: _('Color'), subtitle: '' };
         case 'backgroundOpacity':
             return { title: _('Opacity'), subtitle: _('0 keeps the icon’s own background, like the orange of screen sharing') };
-        case 'followTextColor':
-            return {
-                title: _('Follow the system text color'),
-                subtitle: _('Paints the icon in the top bar’s text color, like the symbolic icons beside it, keeping the shapes drawn inside it. Icons with a background get it in the text color, with the icon in the bar’s color. Takes the place of the icon and background colors below.'),
-            };
         }
     }
 }

@@ -6,7 +6,7 @@ import System from 'system';
 
 const root = `${System.programPath.replace(/\/tests\/run\.js$/, '')}/build/tray_my_gnome`;
 const { OverridesCodec, cssColor } = await import(`file://${root}/configuration/index.js`);
-const { Configuration } = await import(`file://${root}/configuration/index.js`);
+const { Configuration, SettingsMigration } = await import(`file://${root}/configuration/index.js`);
 const { textColorStyle } = await import(`file://${root}/bar_tone/index.js`);
 const { InkDetector } = await import(`file://${root}/color_filter/ink_detector/index.js`);
 const GdkPixbuf = (await import('gi://GdkPixbuf')).default;
@@ -55,7 +55,7 @@ const values = {
     'tray-position': 'right', 'tray-index': 0, 'tray-padding': 4, 'icon-spacing': 2, 'edge-padding': 6, 'show-labels': true,
     'hover-highlight': true, 'highlight-radius': 8, 'left-click-action': 'activate',
     'middle-click-action': 'secondary-activate', 'scroll-enabled': true, 'show-passive-items': false,
-    'legacy-tray-enabled': true,
+    'legacy-tray-enabled': true, 'follow-text-color': false,
     'item-order': [], 'item-overrides': JSON.stringify({ app: { hidden: false, iconName: '', style: { iconSize: 24, tintStrength: 1 } } }),
 };
 const fakeSettings = {
@@ -72,22 +72,34 @@ check('panel icons only get what was set', JSON.stringify(configuration.panelSty
 // ── Follow the text color ───────────────────────────────────────────────
 const look = { background: '#102040', text: '#a0c8ff' };
 const colored = { tintColor: '#ff0000', tintStrength: 0.5, saturation: 2, backgroundColor: '#00ff00', backgroundOpacity: 0 };
-check('text color off keeps the style', textColorStyle(colored, look, false) === colored);
-const following = textColorStyle({ ...colored, followTextColor: true }, look, false);
+check('text color off keeps the style', textColorStyle(false, colored, look, false) === colored);
+const following = textColorStyle(true, colored, look, false);
 check('text color keeps the shapes', following.tintMode === 'shapes' && following.tintStrength === 1
     && following.saturation === 1 && following.tintColor === '#a0c8ff' && following.backgroundOpacity === 0);
-const pillText = textColorStyle({ followTextColor: true }, look, true);
+const pillText = textColorStyle(true, {}, look, true);
 check('pill in the text color: text background, icon in the bar color', pillText.backgroundColor === '#a0c8ff'
     && pillText.backgroundOpacity === 1 && pillText.tintColor === '#102040');
-const ownBackground = textColorStyle({ followTextColor: true, backgroundOpacity: 0.4 }, look, false);
+const ownBackground = textColorStyle(true, { backgroundOpacity: 0.4 }, look, false);
 check('own background in the text color', ownBackground.backgroundColor === '#a0c8ff'
     && ownBackground.backgroundOpacity === 1 && ownBackground.tintColor === '#102040');
-check('text color parsed', codec.parseOverrides('{"a":{"style":{"followTextColor":true,"tintMode":"shapes"}}}').get('a').style.tintMode === 'shapes');
-// "Black and white" (1.0.4 and older) became "follow the text color".
-const migrated = codec.parseOverrides('{"a":{"style":{"monochrome":true,"followTextColor":false,"iconSize":20}},"b":{"style":{"monochrome":false}}}');
-check('black and white migrated', eq(migrated.get('a').style, { iconSize: 20, followTextColor: true }));
-check('black and white off not migrated', eq(migrated.get('b').style, {}));
-check('old key not written back', !codec.formatOverrides(migrated).includes('monochrome'));
+check('text color is off by default and global', configuration.current.followTextColor === false);
+
+// ── Settings of older versions ──────────────────────────────────────────
+function migrate(overrides, userValue = null) {
+    const saved = { 'item-overrides': JSON.stringify(overrides), 'follow-text-color': userValue };
+    new SettingsMigration({
+        get_string: key => saved[key], get_user_value: key => saved[key],
+        set_string: (key, value) => { saved[key] = value; }, set_boolean: (key, value) => { saved[key] = value; },
+    }, codec).run();
+    return saved;
+}
+const perIcon = migrate({ a: { style: { followTextColor: true, iconSize: 20 } }, b: { style: { followTextColor: true } } });
+check('per-icon text color became global', perIcon['follow-text-color'] === true);
+check('per-icon text color removed, the rest kept', eq(JSON.parse(perIcon['item-overrides']),
+    { a: { hidden: false, iconName: '', style: { iconSize: 20 } } }));
+check('black and white became global', migrate({ a: { style: { monochrome: true } } })['follow-text-color'] === true);
+check('nothing to migrate', migrate({ a: { style: { followTextColor: false } } })['follow-text-color'] === null);
+check('the global choice wins', migrate({ a: { style: { followTextColor: true } } }, false)['follow-text-color'] === false);
 
 // ── Fake tray app on its own connection (another "process") ──────────────
 const ITEM_XML = `<node><interface name="org.kde.StatusNotifierItem">

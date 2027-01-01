@@ -47,8 +47,10 @@ const MAX_ALIGN_ROUNDS = 6;
  */
 export class PanelItem {
     private readonly originalStyle: string | null;
-    /** What we recolor and fade (never what draws the background), with the opacity it had before. */
+    /** What we fade (never what draws the background), with the opacity it had before. */
     private readonly painted = new Map<Clutter.Actor, number>();
+    /** What has our color filter on. */
+    private readonly colored = new Set<Clutter.Actor>();
     private readonly iconSizes = new Map<St.Icon, number>();
     /** Icons at the edges whose own side padding we removed, with their inline style before. */
     private readonly edgeIcons = new Map<St.Icon, string | null>();
@@ -94,6 +96,7 @@ export class PanelItem {
             this.edgeIcons.clear();
             this.innerSurfaces.clear();
             this.painted.clear();
+            this.colored.clear();
         });
     }
 
@@ -172,9 +175,11 @@ export class PanelItem {
         this.edgeIcons.clear();
         for (const [actor, opacity] of this.painted) {
             actor.opacity = opacity;
-            this.colors.clear(actor);
         }
         this.painted.clear();
+        for (const actor of this.colored)
+            this.colors.clear(actor);
+        this.colored.clear();
         if (this.hidden)
             this.actor.visible = this.ownerVisible;
     }
@@ -427,10 +432,8 @@ export class PanelItem {
             if (targets.includes(actor))
                 continue;
             actor.opacity = opacity;
-            this.colors.clear(actor);
             this.painted.delete(actor);
         }
-        const colors = { ...NEUTRAL_COLORS, ...this.colorsOf(this.style) };
         for (const actor of targets) {
             if (!this.painted.has(actor)) {
                 this.painted.set(actor, actor.opacity);
@@ -438,8 +441,33 @@ export class PanelItem {
             }
             const original = this.painted.get(actor) ?? 255;
             actor.opacity = this.style.opacity !== undefined ? Math.round(this.style.opacity * 255) : original;
+        }
+
+        const colors = { ...NEUTRAL_COLORS, ...this.colorsOf(this.style) };
+        // Keeping the shapes takes each picture's own brightness range: every piece is painted by itself.
+        const colorTargets = colors.tintMode === 'shapes' && colors.tintStrength > 0 ? this.pieces(targets) : targets;
+        for (const actor of this.colored) {
+            if (colorTargets.includes(actor))
+                continue;
+            this.colors.clear(actor);
+            this.colored.delete(actor);
+        }
+        for (const actor of colorTargets) {
+            if (!this.colored.has(actor)) {
+                this.colored.add(actor);
+                actor.connect('destroy', () => this.colored.delete(actor));
+            }
             this.colors.apply(actor, colors);
         }
+    }
+
+    /** The icons, labels and other childless actors inside `actors`, shown or not. */
+    private pieces(actors: readonly Clutter.Actor[]): Clutter.Actor[] {
+        return actors.flatMap(actor => {
+            const children = actor.get_children();
+            return actor instanceof St.Icon || actor instanceof St.Label || children.length === 0
+                ? [actor] : this.pieces(children);
+        });
     }
 
     private colorsOf(style: Partial<IconStyle>): Partial<ColorStyle> {

@@ -45,10 +45,12 @@ const SHAPES_TINT = {
  * color, or, when it has a background (its owner's, like the screen
  * sharing pill, or one the user set), the icon in the bar's color on a
  * background of its text color. The shapes drawn inside the icon are
- * kept. With the option off the style is kept as is.
+ * kept. Without `follow` the style is kept as is.
  */
-export function textColorStyle<S extends Partial<IconStyle>>(style: S, look: BarLook, ownerBackground: boolean): S {
-    if (style.followTextColor !== true)
+export function textColorStyle<S extends Partial<IconStyle>>(
+    follow: boolean, style: S, look: BarLook, ownerBackground: boolean,
+): S {
+    if (!follow)
         return style;
     const background = ownerBackground || (style.backgroundOpacity ?? 0) > 0;
     return {

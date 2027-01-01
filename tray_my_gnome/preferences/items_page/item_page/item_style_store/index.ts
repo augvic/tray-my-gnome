@@ -17,6 +17,9 @@ export class ItemStyleStore implements StyleStore {
         return this.items.override(this.key).style[property] ?? DEFAULT_STYLE[property];
     }
 
+    get colorsReplaced(): boolean {
+        return this.items.followsTextColor;
+    }
 
     set(property: StyleProperty, value: StyleValue): void {
         this.items.setStyle(this.key, property, value);

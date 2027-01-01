@@ -28,10 +28,11 @@ export class ItemPage {
         const page = new Adw.PreferencesPage();
         page.add(this.headerGroup(title, item?.icon ?? '', panel));
         page.add(this.resetGroup(title, key));
-        page.add(this.visibilityGroup(key, panel));
+        const icon = this.iconGroup(key, panel);
+        page.add(icon);
         const store = new ItemStyleStore(key, this.items);
         // A top bar button fills the bar's height: only its sides can be padded.
-        for (const group of this.rows.build(store, panel ? ['paddingVertical'] : []))
+        for (const group of this.rows.build(store, icon, panel ? ['paddingVertical'] : []))
             page.add(group);
 
         const view = new Adw.ToolbarView({ content: page });
@@ -51,7 +52,8 @@ export class ItemPage {
         return group;
     }
 
-    private visibilityGroup(key: string, panel: boolean): Adw.PreferencesGroup {
+    /** Visibility and picture; the style rows add size, spacing and opacity after them. */
+    private iconGroup(key: string, panel: boolean): Adw.PreferencesGroup {
         const group = new Adw.PreferencesGroup({
             title: _('Icon'),
             description: panel ? '' : _('Replacement icon: a name from the icon theme, shown instead of the app’s own picture. Leave it empty to keep the app’s.'),

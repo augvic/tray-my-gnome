@@ -158,7 +158,10 @@ export class ColorFilter {
 
     private watch(actor: Clutter.Actor, effect: ColorEffect): void {
         if (!(actor instanceof St.Icon)) {
-            effect.setInk({ outlined: false, shadeLow: 0, shadeHigh: 1 });
+            // Text and plain shapes are of a single tone, whatever it is: painted whole, so dark ones do not turn faint.
+            const flat = actor instanceof St.Label
+                || (actor instanceof St.Widget && !(actor instanceof St.DrawingArea) && actor.get_n_children() === 0);
+            effect.setInk({ outlined: false, shadeLow: 0, shadeHigh: flat ? 0 : 1 });
             return;
         }
         const update = (): void => effect.setInk(this.ink.inspect(actor.gicon));

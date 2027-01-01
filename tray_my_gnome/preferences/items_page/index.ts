@@ -15,7 +15,7 @@ import type { ScrollKeeper } from './scroll_keeper/index.js';
 
 /**
  * ItemsPage — the whole preferences window: the settings shared by every
- * icon (gap, corner radius, restore defaults), then every icon seen in the
+ * icon (gap, corner radius, text color, restore defaults), then every icon seen in the
  * top bar: the tray's own icons (in tray order, movable) and the icons of
  * the system and other extensions. Open one to give it its own style.
  */
@@ -91,10 +91,10 @@ export class ItemsPage {
         return page;
     }
 
-    /** Restore defaults (every icon), then the two settings every icon shares. */
+    /** Restore defaults (every icon), then the settings every icon shares. */
     private sharedGroups(): Adw.PreferencesGroup[] {
         const r = this.rowFactory;
-        const settings = r.group('', '', [
+        const settings = r.group(_('Global settings'), '', [
             r.comboRow('language', _('Interface language'), _('Applies right away'), this.languageOptions()),
             r.spinRow('icon-spacing', _('Gap between icons'),
                 _('Between all top bar icons, in pixels, on top of each icon’s own padding'),
@@ -105,11 +105,13 @@ export class ItemsPage {
             r.spinRow('highlight-radius', _('Highlight corner radius'),
                 _('Of the highlight under the pointer, in pixels (99 = pill)'),
                 { min: 0, max: 99, step: 1, digits: 0 }),
+            r.switchRow('follow-text-color', _('Follow the system text color'),
+                _('Paints every top bar icon in the color of the bar’s text, keeping the shapes drawn inside it. Icons with a background get it in the text color, with the icon in the bar’s color. Takes the place of each icon’s own colors.')),
         ]);
         const reset = new Adw.PreferencesGroup();
         reset.add(this.defaultsReset.build({
             heading: _('Restore every icon?'),
-            body: _('Every icon goes back to how it looks by default, shown and in its original order, and the gap, the padding at the bar’s ends and the corner radius go back to their default values. This cannot be undone.'),
+            body: _('Every icon goes back to how it looks by default, shown and in its original order, and the gap, the padding at the bar’s ends, the corner radius and the text color option go back to their default values. This cannot be undone.'),
             restore: () => this.items.restoreDefaults(),
         }));
         return [reset, settings];
