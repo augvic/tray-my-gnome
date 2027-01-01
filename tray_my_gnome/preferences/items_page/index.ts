@@ -37,14 +37,8 @@ export class ItemsPage {
             page.add(warning);
         for (const group of this.sharedGroups())
             page.add(group);
-        const trayGroup = new Adw.PreferencesGroup({
-            title: _('Tray icons'),
-            description: _('Icons appear here once their app has shown them in the tray. Use the arrows to change their order.'),
-        });
-        const panelGroup = new Adw.PreferencesGroup({
-            title: _('Other top bar icons'),
-            description: _('Icons of the system and of other extensions. They stay where their owner put them; size, padding, colors and visibility can be changed.'),
-        });
+        const trayGroup = new Adw.PreferencesGroup({ title: _('Tray icons') });
+        const panelGroup = new Adw.PreferencesGroup({ title: _('Other top bar icons') });
         page.add(trayGroup);
         page.add(panelGroup);
 
@@ -94,19 +88,12 @@ export class ItemsPage {
     /** Restore defaults (every icon), then the settings every icon shares. */
     private sharedGroups(): Adw.PreferencesGroup[] {
         const r = this.rowFactory;
-        const settings = r.group(_('Global settings'), '', [
-            r.comboRow('language', _('Interface language'), _('Applies right away'), this.languageOptions()),
-            r.spinRow('icon-spacing', _('Gap between icons'),
-                _('Between all top bar icons, in pixels, on top of each icon’s own padding'),
-                { min: 0, max: 64, step: 1, digits: 0 }),
-            r.spinRow('edge-padding', _('Padding at the bar’s ends'),
-                _('Empty space between the left and right edges of the screen and the first and last icons, in pixels'),
-                { min: 0, max: 64, step: 1, digits: 0 }),
-            r.spinRow('highlight-radius', _('Highlight corner radius'),
-                _('Of the highlight under the pointer, in pixels (99 = pill)'),
-                { min: 0, max: 99, step: 1, digits: 0 }),
-            r.switchRow('follow-text-color', _('Follow the system text color'),
-                _('Paints every top bar icon in the color of the bar’s text, keeping the shapes drawn inside it. Icons with a background get it in the text color, with the icon in the bar’s color. Takes the place of each icon’s own colors.')),
+        const settings = r.group(_('Global settings'), [
+            r.comboRow('language', _('Interface language'), this.languageOptions()),
+            r.spinRow('icon-spacing', _('Gap between icons'), { min: 0, max: 64, step: 1, digits: 0 }),
+            r.spinRow('edge-padding', _('Padding at the bar’s ends'), { min: 0, max: 64, step: 1, digits: 0 }),
+            r.spinRow('highlight-radius', _('Highlight corner radius'), { min: 0, max: 99, step: 1, digits: 0 }),
+            r.switchRow('follow-text-color', _('Follow the system text color')),
         ]);
         const reset = new Adw.PreferencesGroup();
         reset.add(this.defaultsReset.build({
@@ -136,10 +123,7 @@ export class ItemsPage {
         if (conflicts.length === 0)
             return null;
         const group = new Adw.PreferencesGroup();
-        const row = new Adw.ActionRow({
-            title: _('Another tray extension is enabled'),
-            subtitle: _('“AppIndicator and KStatusNotifierItem Support” keeps the tray icons for itself. Disable it to see them here.'),
-        });
+        const row = new Adw.ActionRow({ title: _('Another tray extension is enabled') });
         row.add_prefix(new Gtk.Image({ icon_name: 'dialog-warning-symbolic' }));
         const button = new Gtk.Button({ label: _('Disable it'), valign: Gtk.Align.CENTER, css_classes: ['suggested-action'] });
         button.connect('clicked', () => {

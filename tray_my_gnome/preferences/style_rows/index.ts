@@ -23,11 +23,6 @@ export interface StyleStore {
     watch(listener: () => void): () => void;
 }
 
-interface RowTexts {
-    readonly title: string;
-    readonly subtitle: string;
-}
-
 /** Sliders show this many decimals, per property. */
 const DIGITS: { readonly [P in StyleProperty]?: number } = { hueShift: 0 };
 const STEPS: { readonly [P in StyleProperty]?: number } = { hueShift: 1, opacity: 0.05, backgroundOpacity: 0.05 };
@@ -61,26 +56,16 @@ export class StyleRows {
         };
 
         fill(icon, ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']);
-        const iconColor = fill(new Adw.PreferencesGroup({
-            title: _('Icon color'),
-            description: _('Tint paints the icon in one color; the other filters adjust its own colors. The background is not affected.'),
-        }), ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']);
-        const backgroundColor = fill(new Adw.PreferencesGroup({
-            title: _('Background color'),
-            description: _('A color behind the icon, inside its frame. The highlight under the pointer is drawn over it.'),
-        }), ['backgroundColor', 'backgroundOpacity']);
-
-        const colorGroups = [iconColor, backgroundColor].map(group => [group, group.get_description() ?? ''] as const);
+        const iconColor = fill(new Adw.PreferencesGroup({ title: _('Icon color') }), ['tintColor', 'tintStrength', 'tintMode', 'hueShift', 'saturation', 'brightness', 'contrast', 'invert']);
+        const backgroundColor = fill(new Adw.PreferencesGroup({ title: _('Background color') }), ['backgroundColor', 'backgroundOpacity']);
 
         const syncAll = (): void => {
             for (const bound of rows.values())
                 bound.sync();
             // The text color takes the place of both color sections while on; they come back as they were.
             const replaced = store.colorsReplaced;
-            for (const [group, description] of colorGroups) {
-                group.set_sensitive(!replaced);
-                group.set_description(replaced ? _('Not in use while “Follow the system text color” is on in the global settings.') : description);
-            }
+            iconColor.set_sensitive(!replaced);
+            backgroundColor.set_sensitive(!replaced);
         };
         syncAll();
         const unwatch = store.watch(syncAll);
@@ -89,35 +74,34 @@ export class StyleRows {
     }
 
     private row(store: StyleStore, property: StyleProperty): BoundRow {
-        const texts = this.texts(property);
+        const title = this.title(property);
 
         const field = STYLE_FIELDS[property];
         let bound: { row: Adw.PreferencesRow; sync: () => void };
         switch (field.kind) {
         case 'int':
-            bound = this.spinRow(store, property, texts, field.min, field.max);
+            bound = this.spinRow(store, property, title, field.min, field.max);
             break;
         case 'double':
-            bound = this.sliderRow(store, property, texts, field.min, field.max);
+            bound = this.sliderRow(store, property, title, field.min, field.max);
             break;
         case 'color':
-            bound = this.colorRow(store, property, texts);
+            bound = this.colorRow(store, property, title);
             break;
         case 'choice':
-            bound = this.choiceRow(store, property, texts, field.choices);
+            bound = this.choiceRow(store, property, title, field.choices);
             break;
         case 'boolean':
-            bound = this.switchRow(store, property, texts);
+            bound = this.switchRow(store, property, title);
             break;
         }
         this.rowFactory.addReset(bound.row as Adw.ActionRow, () => store.reset(property));
         return bound;
     }
 
-    private spinRow(store: StyleStore, property: StyleProperty, texts: RowTexts, min: number, max: number) {
+    private spinRow(store: StyleStore, property: StyleProperty, title: string, min: number, max: number) {
         const row = Adw.SpinRow.new_with_range(min, max, 1);
-        row.set_title(texts.title);
-        row.set_subtitle(texts.subtitle);
+        row.set_title(title);
         row.connect('notify::value', () => {
             if (row.get_value() !== store.get(property))
                 store.set(property, row.get_value());
@@ -125,8 +109,8 @@ export class StyleRows {
         return { row, sync: () => row.set_value(store.get(property) as number) };
     }
 
-    private sliderRow(store: StyleStore, property: StyleProperty, texts: RowTexts, min: number, max: number) {
-        const row = new Adw.ActionRow({ title: texts.title, subtitle: texts.subtitle });
+    private sliderRow(store: StyleStore, property: StyleProperty, title: string, min: number, max: number) {
+        const row = new Adw.ActionRow({ title });
         const step = STEPS[property] ?? 0.05;
         const scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, min, max, step);
         scale.set_digits(DIGITS[property] ?? 2);
@@ -144,9 +128,9 @@ export class StyleRows {
         return { row, sync: () => scale.set_value(store.get(property) as number) };
     }
 
-    private colorRow(store: StyleStore, property: StyleProperty, texts: RowTexts) {
-        const row = new Adw.ActionRow({ title: texts.title, subtitle: texts.subtitle });
-        const picker = this.colorPicker.create(store.get(property) as string, texts.title, hex => {
+    private colorRow(store: StyleStore, property: StyleProperty, title: string) {
+        const row = new Adw.ActionRow({ title });
+        const picker = this.colorPicker.create(store.get(property) as string, title, hex => {
             if (hex !== store.get(property))
                 store.set(property, hex);
         });
@@ -155,9 +139,9 @@ export class StyleRows {
         return { row, sync: () => picker.set(store.get(property) as string) };
     }
 
-    private choiceRow(store: StyleStore, property: StyleProperty, texts: RowTexts, choices: readonly string[]) {
+    private choiceRow(store: StyleStore, property: StyleProperty, title: string, choices: readonly string[]) {
         const labels = choices.map(choice => this.choiceLabel(choice));
-        const row = new Adw.ComboRow({ title: texts.title, subtitle: texts.subtitle, model: Gtk.StringList.new(labels) });
+        const row = new Adw.ComboRow({ title, model: Gtk.StringList.new(labels) });
         this.rowFactory.showWholeOptions(row);
         row.connect('notify::selected', () => {
             const choice = choices[row.get_selected()];
@@ -174,8 +158,8 @@ export class StyleRows {
         };
     }
 
-    private switchRow(store: StyleStore, property: StyleProperty, texts: RowTexts) {
-        const row = new Adw.SwitchRow({ title: texts.title, subtitle: texts.subtitle });
+    private switchRow(store: StyleStore, property: StyleProperty, title: string) {
+        const row = new Adw.SwitchRow({ title });
         row.connect('notify::active', () => {
             if (row.get_active() !== store.get(property))
                 store.set(property, row.get_active());
@@ -197,39 +181,36 @@ export class StyleRows {
         }
     }
 
-    private texts(property: StyleProperty): RowTexts {
+    private title(property: StyleProperty): string {
         switch (property) {
         case 'iconSize':
-            return { title: _('Icon size'), subtitle: _('In pixels') };
+            return _('Icon size');
         case 'paddingHorizontal':
-            return { title: _('Horizontal padding'), subtitle: _('Space left and right of the icon, in pixels') };
+            return _('Horizontal padding');
         case 'paddingVertical':
-            return { title: _('Vertical padding'), subtitle: _('Space above and below the icon, in pixels') };
+            return _('Vertical padding');
         case 'opacity':
-            return { title: _('Opacity'), subtitle: '' };
+            return _('Opacity');
         case 'tintColor':
-            return { title: _('Tint color'), subtitle: '' };
+            return _('Tint color');
         case 'tintStrength':
-            return { title: _('Tint strength'), subtitle: _('0 keeps the original colors, 1 applies the tint fully') };
+            return _('Tint strength');
         case 'tintMode':
-            return {
-                title: _('Tint mode'),
-                subtitle: _('Keep shading multiplies the tint by the icon’s brightness; keep shapes paints the whole icon in the tint, with its darker parts fainter'),
-            };
+            return _('Tint mode');
         case 'hueShift':
-            return { title: _('Hue shift'), subtitle: _('Rotates every color around the color wheel, in degrees') };
+            return _('Hue shift');
         case 'saturation':
-            return { title: _('Saturation'), subtitle: _('0 is grayscale, 1 is the original') };
+            return _('Saturation');
         case 'brightness':
-            return { title: _('Brightness'), subtitle: _('0 is the original') };
+            return _('Brightness');
         case 'contrast':
-            return { title: _('Contrast'), subtitle: _('1 is the original') };
+            return _('Contrast');
         case 'invert':
-            return { title: _('Invert colors'), subtitle: _('Useful for dark icons on a dark top bar') };
+            return _('Invert colors');
         case 'backgroundColor':
-            return { title: _('Color'), subtitle: '' };
+            return _('Color');
         case 'backgroundOpacity':
-            return { title: _('Opacity'), subtitle: _('0 keeps the icon’s own background, like the orange of screen sharing') };
+            return _('Opacity');
         }
     }
 }

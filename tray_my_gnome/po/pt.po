@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tray My GNOME\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 11:53-0300\n"
+"POT-Creation-Date: 2027-01-01 11:57-0300\n"
 "PO-Revision-Date: 2026-12-04 00:00-0300\n"
 "Last-Translator: augvic\n"
 "Language-Team: Portuguese\n"
@@ -90,18 +90,9 @@ msgstr "Cancelar"
 msgid "Restore"
 msgstr "Repor"
 
-#: tray_my_gnome/preferences/items_page/group_rows/index.ts:37
-#: tray_my_gnome/preferences/items_page/group_rows/index.ts:38
+#: tray_my_gnome/preferences/items_page/group_rows/index.ts:36
 msgid "No icons yet"
 msgstr "Ainda não há ícones"
-
-#: tray_my_gnome/preferences/items_page/group_rows/index.ts:37
-msgid "Start an app that has a tray icon."
-msgstr "Abra uma aplicação que tenha ícone na bandeja."
-
-#: tray_my_gnome/preferences/items_page/group_rows/index.ts:38
-msgid "They are listed once the extension is running."
-msgstr "São listados quando a extensão está em execução."
 
 #: tray_my_gnome/preferences/items_page/group_rows/item_row/index.ts:38
 msgid "Move left"
@@ -123,119 +114,75 @@ msgstr "Estilo Próprio"
 msgid "Icons"
 msgstr "Ícones"
 
-#: tray_my_gnome/preferences/items_page/index.ts:41
+#: tray_my_gnome/preferences/items_page/index.ts:40
 msgid "Tray icons"
 msgstr "Ícones da bandeja"
 
-#: tray_my_gnome/preferences/items_page/index.ts:42
-msgid "Icons appear here once their app has shown them in the tray. Use the arrows to change their order."
-msgstr "Os ícones aparecem aqui depois de a aplicação os mostrar na bandeja. Use as setas para mudar a ordem."
-
-#: tray_my_gnome/preferences/items_page/index.ts:45
+#: tray_my_gnome/preferences/items_page/index.ts:41
 msgid "Other top bar icons"
 msgstr "Outros ícones da barra superior"
 
-#: tray_my_gnome/preferences/items_page/index.ts:46
-msgid "Icons of the system and of other extensions. They stay where their owner put them; size, padding, colors and visibility can be changed."
-msgstr "Ícones do sistema e de outras extensões. Ficam onde o dono os colocou; pode mudar o tamanho, o espaçamento, as cores e a visibilidade."
-
-#: tray_my_gnome/preferences/items_page/index.ts:97
+#: tray_my_gnome/preferences/items_page/index.ts:91
 msgid "Global settings"
 msgstr "Definições globais"
 
-#: tray_my_gnome/preferences/items_page/index.ts:98
+#: tray_my_gnome/preferences/items_page/index.ts:92
 msgid "Interface language"
 msgstr "Idioma da interface"
 
-#: tray_my_gnome/preferences/items_page/index.ts:98
-msgid "Applies right away"
-msgstr "Aplica-se de imediato"
-
-#: tray_my_gnome/preferences/items_page/index.ts:99
+#: tray_my_gnome/preferences/items_page/index.ts:93
 msgid "Gap between icons"
 msgstr "Espaço entre ícones"
 
-#: tray_my_gnome/preferences/items_page/index.ts:100
-msgid "Between all top bar icons, in pixels, on top of each icon’s own padding"
-msgstr "Entre todos os ícones da barra, em píxeis, somado ao espaçamento de cada ícone"
-
-#: tray_my_gnome/preferences/items_page/index.ts:102
+#: tray_my_gnome/preferences/items_page/index.ts:94
 msgid "Padding at the bar’s ends"
 msgstr "Espaço nas pontas da barra"
 
-#: tray_my_gnome/preferences/items_page/index.ts:103
-msgid "Empty space between the left and right edges of the screen and the first and last icons, in pixels"
-msgstr "Espaço vazio entre as margens esquerda e direita do ecrã e o primeiro e o último ícone, em píxeis"
-
-#: tray_my_gnome/preferences/items_page/index.ts:105
+#: tray_my_gnome/preferences/items_page/index.ts:95
 msgid "Highlight corner radius"
 msgstr "Arredondamento do realce"
 
-#: tray_my_gnome/preferences/items_page/index.ts:106
-msgid "Of the highlight under the pointer, in pixels (99 = pill)"
-msgstr "Do realce sob o ponteiro, em píxeis (99 = pílula)"
-
-#: tray_my_gnome/preferences/items_page/index.ts:108
+#: tray_my_gnome/preferences/items_page/index.ts:96
 msgid "Follow the system text color"
 msgstr "Seguir a cor do texto do sistema"
 
-#: tray_my_gnome/preferences/items_page/index.ts:109
-msgid "Paints every top bar icon in the color of the bar’s text, keeping the shapes drawn inside it. Icons with a background get it in the text color, with the icon in the bar’s color. Takes the place of each icon’s own colors."
-msgstr "Pinta todos os ícones da barra superior com a cor do texto dela, mantendo as formas desenhadas dentro deles. Ícones com fundo ficam com o fundo na cor do texto e o ícone na cor da barra. Substitui as cores próprias de cada ícone."
-
-#: tray_my_gnome/preferences/items_page/index.ts:113
+#: tray_my_gnome/preferences/items_page/index.ts:100
 msgid "Restore every icon?"
 msgstr "Repor todos os ícones?"
 
-#: tray_my_gnome/preferences/items_page/index.ts:114
+#: tray_my_gnome/preferences/items_page/index.ts:101
 msgid "Every icon goes back to how it looks by default, shown and in its original order, and the gap, the padding at the bar’s ends, the corner radius and the text color option go back to their default values. This cannot be undone."
 msgstr "Todos os ícones voltam ao aspeto predefinido, visíveis e na ordem original, e o espaço entre ícones, o espaço nas pontas da barra, o arredondamento e a opção de cor do texto voltam aos valores predefinidos. Não é possível anular."
 
-#: tray_my_gnome/preferences/items_page/index.ts:123
+#: tray_my_gnome/preferences/items_page/index.ts:110
 msgid "System default"
 msgstr "Predefinição do sistema"
 
-#: tray_my_gnome/preferences/items_page/index.ts:140
+#: tray_my_gnome/preferences/items_page/index.ts:126
 msgid "Another tray extension is enabled"
 msgstr "Outra extensão de bandeja está ativa"
 
-#: tray_my_gnome/preferences/items_page/index.ts:141
-msgid "“AppIndicator and KStatusNotifierItem Support” keeps the tray icons for itself. Disable it to see them here."
-msgstr "A “AppIndicator and KStatusNotifierItem Support” fica com os ícones da bandeja para si. Desative-a para os ver aqui."
-
-#: tray_my_gnome/preferences/items_page/index.ts:144
+#: tray_my_gnome/preferences/items_page/index.ts:128
 msgid "Disable it"
 msgstr "Desativar"
 
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:46
-msgid "This icon belongs to the system or to another extension: it keeps its owner’s look except for what you change here."
-msgstr "Este ícone é do sistema ou de outra extensão: mantém o aspeto do dono, exceto o que mudar aqui."
-
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:47
-msgid "Values set here apply to this icon only."
-msgstr "Os valores definidos aqui aplicam-se só a este ícone."
-
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:58
+#: tray_my_gnome/preferences/items_page/item_page/index.ts:53
 msgid "Icon"
 msgstr "Ícone"
 
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:59
-msgid "Replacement icon: a name from the icon theme, shown instead of the app’s own picture. Leave it empty to keep the app’s."
-msgstr "Ícone substituto: um nome do tema de ícones, mostrado em vez da imagem da própria aplicação. Deixe vazio para manter a da aplicação."
-
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:62
+#: tray_my_gnome/preferences/items_page/item_page/index.ts:55
 msgid "Hide this icon"
 msgstr "Ocultar este ícone"
 
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:71
+#: tray_my_gnome/preferences/items_page/item_page/index.ts:64
 msgid "Replacement icon"
 msgstr "Ícone substituto"
 
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:95
+#: tray_my_gnome/preferences/items_page/item_page/index.ts:88
 msgid "Restore this icon?"
 msgstr "Repor este ícone?"
 
-#: tray_my_gnome/preferences/items_page/item_page/index.ts:96
+#: tray_my_gnome/preferences/items_page/item_page/index.ts:89
 #, javascript-format
 msgid "“%s” goes back to how it looks by default and is shown again. This cannot be undone."
 msgstr "“%s” volta ao aspeto predefinido e fica de novo visível. Isto não pode ser anulado."
@@ -257,131 +204,75 @@ msgstr "Hex"
 msgid "Hue"
 msgstr "Matiz"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:65
+#: tray_my_gnome/preferences/style_rows/index.ts:59
 msgid "Icon color"
 msgstr "Cor do ícone"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:66
-msgid "Tint paints the icon in one color; the other filters adjust its own colors. The background is not affected."
-msgstr "A tinta pinta o ícone com uma cor; os outros filtros ajustam as cores dele. O fundo não é afetado."
-
-#: tray_my_gnome/preferences/style_rows/index.ts:69
+#: tray_my_gnome/preferences/style_rows/index.ts:60
 msgid "Background color"
 msgstr "Cor do fundo"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:70
-msgid "A color behind the icon, inside its frame. The highlight under the pointer is drawn over it."
-msgstr "Uma cor atrás do ícone, dentro da moldura. O destaque sob o ponteiro é desenhado por cima."
-
-#: tray_my_gnome/preferences/style_rows/index.ts:82
-msgid "Not in use while “Follow the system text color” is on in the global settings."
-msgstr "Sem efeito enquanto “Seguir a cor do texto do sistema” estiver ligado nas definições globais."
-
-#: tray_my_gnome/preferences/style_rows/index.ts:190
+#: tray_my_gnome/preferences/style_rows/index.ts:174
 msgid "Keep shading"
 msgstr "Manter sombreado"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:192
+#: tray_my_gnome/preferences/style_rows/index.ts:176
 msgid "Solid color"
 msgstr "Cor sólida"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:194
+#: tray_my_gnome/preferences/style_rows/index.ts:178
 msgid "Keep shapes"
 msgstr "Manter formas"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:203
+#: tray_my_gnome/preferences/style_rows/index.ts:187
 msgid "Icon size"
 msgstr "Tamanho do ícone"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:203
-msgid "In pixels"
-msgstr "Em píxeis"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:205
+#: tray_my_gnome/preferences/style_rows/index.ts:189
 msgid "Horizontal padding"
 msgstr "Espaçamento horizontal"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:205
-msgid "Space left and right of the icon, in pixels"
-msgstr "Espaço à esquerda e à direita do ícone, em píxeis"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:207
+#: tray_my_gnome/preferences/style_rows/index.ts:191
 msgid "Vertical padding"
 msgstr "Espaçamento vertical"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:207
-msgid "Space above and below the icon, in pixels"
-msgstr "Espaço acima e abaixo do ícone, em píxeis"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:209
-#: tray_my_gnome/preferences/style_rows/index.ts:232
+#: tray_my_gnome/preferences/style_rows/index.ts:193
+#: tray_my_gnome/preferences/style_rows/index.ts:213
 msgid "Opacity"
 msgstr "Opacidade"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:211
+#: tray_my_gnome/preferences/style_rows/index.ts:195
 msgid "Tint color"
 msgstr "Cor da tinta"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:213
+#: tray_my_gnome/preferences/style_rows/index.ts:197
 msgid "Tint strength"
 msgstr "Intensidade da tinta"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:213
-msgid "0 keeps the original colors, 1 applies the tint fully"
-msgstr "0 mantém as cores originais, 1 aplica a tinta por completo"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:216
+#: tray_my_gnome/preferences/style_rows/index.ts:199
 msgid "Tint mode"
 msgstr "Modo da tinta"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:217
-msgid "Keep shading multiplies the tint by the icon’s brightness; keep shapes paints the whole icon in the tint, with its darker parts fainter"
-msgstr "Manter sombreado multiplica a tinta pelo brilho do ícone; manter formas pinta o ícone inteiro com a tinta, deixando as partes mais escuras mais ténues"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:220
+#: tray_my_gnome/preferences/style_rows/index.ts:201
 msgid "Hue shift"
 msgstr "Rotação da matiz"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:220
-msgid "Rotates every color around the color wheel, in degrees"
-msgstr "Roda todas as cores no círculo cromático, em graus"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:222
+#: tray_my_gnome/preferences/style_rows/index.ts:203
 msgid "Saturation"
 msgstr "Saturação"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:222
-msgid "0 is grayscale, 1 is the original"
-msgstr "0 é escala de cinzentos, 1 é o original"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:224
+#: tray_my_gnome/preferences/style_rows/index.ts:205
 msgid "Brightness"
 msgstr "Brilho"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:224
-msgid "0 is the original"
-msgstr "0 é o original"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:226
+#: tray_my_gnome/preferences/style_rows/index.ts:207
 msgid "Contrast"
 msgstr "Contraste"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:226
-msgid "1 is the original"
-msgstr "1 é o original"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:228
+#: tray_my_gnome/preferences/style_rows/index.ts:209
 msgid "Invert colors"
 msgstr "Inverter cores"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:228
-msgid "Useful for dark icons on a dark top bar"
-msgstr "Útil para ícones escuros numa barra superior escura"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:230
+#: tray_my_gnome/preferences/style_rows/index.ts:211
 msgid "Color"
 msgstr "Cor"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:232
-msgid "0 keeps the icon’s own background, like the orange of screen sharing"
-msgstr "0 mantém o fundo próprio do ícone, como o laranja da partilha de ecrã"

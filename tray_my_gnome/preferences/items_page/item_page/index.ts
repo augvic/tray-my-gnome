@@ -26,7 +26,7 @@ export class ItemPage {
         const title = item?.title || key;
         const panel = item?.kind === 'panel';
         const page = new Adw.PreferencesPage();
-        page.add(this.headerGroup(title, item?.icon ?? '', panel));
+        page.add(this.headerGroup(title, item?.icon ?? ''));
         page.add(this.resetGroup(title, key));
         const icon = this.iconGroup(key, panel);
         page.add(icon);
@@ -40,12 +40,8 @@ export class ItemPage {
         return new Adw.NavigationPage({ title, child: view });
     }
 
-    private headerGroup(title: string, icon: string, panel: boolean): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({
-            description: panel
-                ? _('This icon belongs to the system or to another extension: it keeps its owner’s look except for what you change here.')
-                : _('Values set here apply to this icon only.'),
-        });
+    private headerGroup(title: string, icon: string): Adw.PreferencesGroup {
+        const group = new Adw.PreferencesGroup();
         const row = new Adw.ActionRow({ title });
         row.add_prefix(this.preview.image(icon, 32));
         group.add(row);
@@ -54,10 +50,7 @@ export class ItemPage {
 
     /** Visibility and picture; the style rows add size, spacing and opacity after them. */
     private iconGroup(key: string, panel: boolean): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({
-            title: _('Icon'),
-            description: panel ? '' : _('Replacement icon: a name from the icon theme, shown instead of the app’s own picture. Leave it empty to keep the app’s.'),
-        });
+        const group = new Adw.PreferencesGroup({ title: _('Icon') });
 
         const hidden = new Adw.SwitchRow({ title: _('Hide this icon'), active: this.items.override(key).hidden });
         hidden.connect('notify::active', () => {

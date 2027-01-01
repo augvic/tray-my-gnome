@@ -33,9 +33,7 @@ export class GroupRows {
         if (items.length === 0) {
             this.clearRows();
             if (!this.placeholder) {
-                this.placeholder = this.kind === 'tray'
-                    ? new Adw.ActionRow({ title: _('No icons yet'), subtitle: _('Start an app that has a tray icon.') })
-                    : new Adw.ActionRow({ title: _('No icons yet'), subtitle: _('They are listed once the extension is running.') });
+                this.placeholder = new Adw.ActionRow({ title: _('No icons yet') });
                 this.group.add(this.placeholder);
             }
             return;
