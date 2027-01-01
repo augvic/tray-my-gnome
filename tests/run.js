@@ -7,7 +7,7 @@ import System from 'system';
 const root = `${System.programPath.replace(/\/tests\/run\.js$/, '')}/build/tray_my_gnome`;
 const { OverridesCodec, cssColor } = await import(`file://${root}/configuration/index.js`);
 const { Configuration } = await import(`file://${root}/configuration/index.js`);
-const { monochromeStyle } = await import(`file://${root}/bar_tone/index.js`);
+const { textColorStyle } = await import(`file://${root}/bar_tone/index.js`);
 const { InkDetector } = await import(`file://${root}/color_filter/ink_detector/index.js`);
 const GdkPixbuf = (await import('gi://GdkPixbuf')).default;
 const { SessionBus } = await import(`file://${root}/session_bus/index.js`);
@@ -69,32 +69,25 @@ check('override merged', configuration.styleFor('app').iconSize === 24 && config
 check('panel icons only get what was set', JSON.stringify(configuration.panelStyleFor('app')) === '{"iconSize":24,"tintStrength":1}'
     && JSON.stringify(configuration.panelStyleFor('other')) === '{}');
 
-// ── Black and white (follows the top bar's tone) ────────────────────────
-const light = { tone: 'light', background: '#fafafa', text: '#000000' };
-const dark = { tone: 'dark', background: '#102040', text: '#a0c8ff' };
+// ── Follow the text color ───────────────────────────────────────────────
+const look = { background: '#102040', text: '#a0c8ff' };
 const colored = { tintColor: '#ff0000', tintStrength: 0.5, saturation: 2, backgroundColor: '#00ff00', backgroundOpacity: 0 };
-check('monochrome off keeps the style', monochromeStyle(colored, light, false) === colored);
-const onLight = monochromeStyle({ ...colored, monochrome: true }, light, false);
-check('black icon on a light bar', onLight.tintColor === '#000000' && onLight.tintStrength === 1 && onLight.tintMode === 'shapes'
-    && onLight.saturation === 1 && onLight.backgroundOpacity === 0);
-const onDark = monochromeStyle({ monochrome: true }, dark, false);
-check('white icon on a dark bar', onDark.tintColor === '#ffffff' && onDark.backgroundOpacity === 0);
-const pillLight = monochromeStyle({ monochrome: true }, light, true);
-check('pill on a light bar: black background, white icon', pillLight.backgroundColor === '#000000' && pillLight.backgroundOpacity === 1
-    && pillLight.tintColor === '#ffffff');
-const pillDark = monochromeStyle({ monochrome: true, backgroundOpacity: 0.4 }, dark, false);
-check('own background on a dark bar: white background, black icon', pillDark.backgroundColor === '#ffffff'
-    && pillDark.backgroundOpacity === 1 && pillDark.tintColor === '#000000');
-const following = monochromeStyle({ ...colored, followTextColor: true }, dark, false);
+check('text color off keeps the style', textColorStyle(colored, look, false) === colored);
+const following = textColorStyle({ ...colored, followTextColor: true }, look, false);
 check('text color keeps the shapes', following.tintMode === 'shapes' && following.tintStrength === 1
     && following.saturation === 1 && following.tintColor === '#a0c8ff' && following.backgroundOpacity === 0);
-const pillText = monochromeStyle({ followTextColor: true }, dark, true);
+const pillText = textColorStyle({ followTextColor: true }, look, true);
 check('pill in the text color: text background, icon in the bar color', pillText.backgroundColor === '#a0c8ff'
     && pillText.backgroundOpacity === 1 && pillText.tintColor === '#102040');
-check('black and white wins over the text color',
-    monochromeStyle({ monochrome: true, followTextColor: true }, dark, false).tintColor === '#ffffff');
+const ownBackground = textColorStyle({ followTextColor: true, backgroundOpacity: 0.4 }, look, false);
+check('own background in the text color', ownBackground.backgroundColor === '#a0c8ff'
+    && ownBackground.backgroundOpacity === 1 && ownBackground.tintColor === '#102040');
 check('text color parsed', codec.parseOverrides('{"a":{"style":{"followTextColor":true,"tintMode":"shapes"}}}').get('a').style.tintMode === 'shapes');
-check('monochrome parsed', codec.parseOverrides('{"a":{"style":{"monochrome":true}}}').get('a').style.monochrome === true);
+// "Black and white" (1.0.4 and older) became "follow the text color".
+const migrated = codec.parseOverrides('{"a":{"style":{"monochrome":true,"followTextColor":false,"iconSize":20}},"b":{"style":{"monochrome":false}}}');
+check('black and white migrated', eq(migrated.get('a').style, { iconSize: 20, followTextColor: true }));
+check('black and white off not migrated', eq(migrated.get('b').style, {}));
+check('old key not written back', !codec.formatOverrides(migrated).includes('monochrome'));
 
 // ── Fake tray app on its own connection (another "process") ──────────────
 const ITEM_XML = `<node><interface name="org.kde.StatusNotifierItem">

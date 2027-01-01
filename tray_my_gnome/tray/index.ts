@@ -54,7 +54,7 @@ export class Tray {
         private readonly renderer: MenuRenderer,
         private readonly frame: FrameStyler,
         private readonly colors: ColorFilter,
-        /** The top bar's light or dark look, for icons in black and white. */
+        /** The top bar's colors, for icons that follow its text color. */
         private readonly tone: BarTone,
         private readonly role: string,
         /** The extension's own icon (opens the preferences) and its picture. */

@@ -82,7 +82,7 @@ export default class TrayMyGnomeExtension extends Extension {
                 panelStyler.refreshTexts();
             }
         });
-        // Icons in black and white or in the text color follow the bar's look.
+        // Icons in the text color follow the bar's look.
         barTone.onChanged(() => {
             tray.restyle();
             panelStyler.applyConfiguration();

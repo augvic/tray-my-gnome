@@ -20,13 +20,8 @@ export interface IconStyle {
     /** 0: no background of our own (the owner's stays, e.g. the orange screen sharing pill). */
     readonly backgroundOpacity: number;
     /**
-     * Black or white, whichever stands out on the top bar's current color;
-     * takes the place of the icon and background colors while on.
-     */
-    readonly monochrome: boolean;
-    /**
      * The icon in the top bar's text color (the one symbolic icons take),
-     * keeping the shapes drawn inside it; takes the place of the icon colors while on.
+     * keeping the shapes drawn inside it; takes the place of the icon and background colors while on.
      */
     readonly followTextColor: boolean;
 }
@@ -66,7 +61,6 @@ export const STYLE_FIELDS: { readonly [P in StyleProperty]: StyleField } = {
     invert: { kind: 'boolean' },
     backgroundColor: { kind: 'color' },
     backgroundOpacity: { kind: 'double', min: 0, max: 1 },
-    monochrome: { kind: 'boolean' },
     followTextColor: { kind: 'boolean' },
 };
 
@@ -88,7 +82,6 @@ export const DEFAULT_STYLE: IconStyle = {
     invert: false,
     backgroundColor: '#3584e4',
     backgroundOpacity: 0,
-    monochrome: false,
     followTextColor: false,
 };
 
@@ -213,6 +206,9 @@ export class OverridesCodec {
             if (valid !== null)
                 style[property] = valid;
         }
+        // Settings saved by 1.0.4 or older: "black and white" became "follow the text color".
+        if (value['monochrome'] === true)
+            style['followTextColor'] = true;
         return style as StyleOverrides;
     }
 

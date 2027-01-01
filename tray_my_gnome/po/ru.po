@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tray My GNOME\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 13:01-0300\n"
+"POT-Creation-Date: 2027-01-01 11:39-0300\n"
 "PO-Revision-Date: 2026-12-04 00:00-0300\n"
 "Last-Translator: augvic\n"
 "Language-Team: Russian\n"
@@ -265,127 +265,119 @@ msgstr "Цвет за значком, внутри его рамки. Подсв
 msgid "Size and spacing"
 msgstr "Размер и отступы"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:191
+#: tray_my_gnome/preferences/style_rows/index.ts:187
 msgid "Keep shading"
 msgstr "Сохранять тени"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:193
+#: tray_my_gnome/preferences/style_rows/index.ts:189
 msgid "Solid color"
 msgstr "Сплошной цвет"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:195
+#: tray_my_gnome/preferences/style_rows/index.ts:191
 msgid "Keep shapes"
 msgstr "Сохранять формы"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:204
+#: tray_my_gnome/preferences/style_rows/index.ts:200
 msgid "Icon size"
 msgstr "Размер значка"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:204
+#: tray_my_gnome/preferences/style_rows/index.ts:200
 msgid "In pixels"
 msgstr "В пикселях"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:206
+#: tray_my_gnome/preferences/style_rows/index.ts:202
 msgid "Horizontal padding"
 msgstr "Отступ по горизонтали"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:206
+#: tray_my_gnome/preferences/style_rows/index.ts:202
 msgid "Space left and right of the icon, in pixels"
 msgstr "Отступ слева и справа от значка, в пикселях"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:208
+#: tray_my_gnome/preferences/style_rows/index.ts:204
 msgid "Vertical padding"
 msgstr "Отступ по вертикали"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:208
+#: tray_my_gnome/preferences/style_rows/index.ts:204
 msgid "Space above and below the icon, in pixels"
 msgstr "Отступ сверху и снизу от значка, в пикселях"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:210
-#: tray_my_gnome/preferences/style_rows/index.ts:233
+#: tray_my_gnome/preferences/style_rows/index.ts:206
+#: tray_my_gnome/preferences/style_rows/index.ts:229
 msgid "Opacity"
 msgstr "Непрозрачность"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:212
+#: tray_my_gnome/preferences/style_rows/index.ts:208
 msgid "Tint color"
 msgstr "Цвет тонировки"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:214
+#: tray_my_gnome/preferences/style_rows/index.ts:210
 msgid "Tint strength"
 msgstr "Сила тонировки"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:214
+#: tray_my_gnome/preferences/style_rows/index.ts:210
 msgid "0 keeps the original colors, 1 applies the tint fully"
 msgstr "0 сохраняет исходные цвета, 1 полностью применяет тонировку"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:217
+#: tray_my_gnome/preferences/style_rows/index.ts:213
 msgid "Tint mode"
 msgstr "Режим тонировки"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:218
+#: tray_my_gnome/preferences/style_rows/index.ts:214
 msgid "Keep shading multiplies the tint by the icon’s brightness; keep shapes paints the whole icon in the tint, with its darker parts fainter"
 msgstr "Сохранение теней умножает оттенок на яркость значка; сохранение форм окрашивает весь значок оттенком, делая его тёмные части бледнее"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:221
+#: tray_my_gnome/preferences/style_rows/index.ts:217
 msgid "Hue shift"
 msgstr "Сдвиг оттенка"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:221
+#: tray_my_gnome/preferences/style_rows/index.ts:217
 msgid "Rotates every color around the color wheel, in degrees"
 msgstr "Поворачивает все цвета по цветовому кругу, в градусах"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:223
+#: tray_my_gnome/preferences/style_rows/index.ts:219
 msgid "Saturation"
 msgstr "Насыщенность"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:223
+#: tray_my_gnome/preferences/style_rows/index.ts:219
 msgid "0 is grayscale, 1 is the original"
 msgstr "0 — оттенки серого, 1 — исходная"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:225
+#: tray_my_gnome/preferences/style_rows/index.ts:221
 msgid "Brightness"
 msgstr "Яркость"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:225
+#: tray_my_gnome/preferences/style_rows/index.ts:221
 msgid "0 is the original"
 msgstr "0 — исходная"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:227
+#: tray_my_gnome/preferences/style_rows/index.ts:223
 msgid "Contrast"
 msgstr "Контрастность"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:227
+#: tray_my_gnome/preferences/style_rows/index.ts:223
 msgid "1 is the original"
 msgstr "1 — исходная"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:229
+#: tray_my_gnome/preferences/style_rows/index.ts:225
 msgid "Invert colors"
 msgstr "Инвертировать цвета"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:229
+#: tray_my_gnome/preferences/style_rows/index.ts:225
 msgid "Useful for dark icons on a dark top bar"
 msgstr "Полезно для тёмных значков на тёмной панели"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:231
+#: tray_my_gnome/preferences/style_rows/index.ts:227
 msgid "Color"
 msgstr "Цвет"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:233
+#: tray_my_gnome/preferences/style_rows/index.ts:229
 msgid "0 keeps the icon’s own background, like the orange of screen sharing"
 msgstr "0 оставляет собственный фон значка, например оранжевый у демонстрации экрана"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:236
-msgid "Black and white"
-msgstr "Чёрно-белый"
-
-#: tray_my_gnome/preferences/style_rows/index.ts:237
-msgid "White on a dark top bar, black on a light one, following the bar’s color. Icons with a background get the opposite color behind them. Takes the place of the icon and background colors below."
-msgstr "Белый на тёмной верхней панели, чёрный на светлой — по цвету панели. Значки с фоном получают за собой противоположный цвет. Заменяет цвета значка и фона ниже."
-
-#: tray_my_gnome/preferences/style_rows/index.ts:241
+#: tray_my_gnome/preferences/style_rows/index.ts:232
 msgid "Follow the system text color"
 msgstr "Следовать цвету текста системы"
 
-#: tray_my_gnome/preferences/style_rows/index.ts:242
+#: tray_my_gnome/preferences/style_rows/index.ts:233
 msgid "Paints the icon in the top bar’s text color, like the symbolic icons beside it, keeping the shapes drawn inside it. Icons with a background get it in the text color, with the icon in the bar’s color. Takes the place of the icon and background colors below."
 msgstr "Окрашивает значок в цвет текста верхней панели, как символьные значки рядом, сохраняя формы, нарисованные внутри. У значков с фоном фон становится цвета текста, а сам значок — цвета панели. Заменяет цвета значка и фона ниже."

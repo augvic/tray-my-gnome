@@ -4,7 +4,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import { monochromeStyle, type BarTone } from '../bar_tone/index.js';
+import { textColorStyle, type BarTone } from '../bar_tone/index.js';
 import type { ColorFilter } from '../color_filter/index.js';
 import type { Configuration } from '../configuration/index.js';
 import type { ItemCatalog } from '../item_catalog/index.js';
@@ -64,7 +64,7 @@ export class PanelStyler {
         private readonly configuration: Configuration,
         private readonly catalog: ItemCatalog,
         private readonly colors: ColorFilter,
-        /** The top bar's light or dark look, for icons in black and white. */
+        /** The top bar's colors, for icons that follow its text color. */
         private readonly tone: BarTone,
         /** This extension's own tray, which is styled by the tray itself. */
         private readonly ownRole: string,
@@ -227,7 +227,7 @@ export class PanelStyler {
                 item.apply({}, false, this.frameFor(item.key));
                 return;
             }
-            const style = monochromeStyle(this.configuration.panelStyleFor(item.key), this.tone.current, this.isPill(item.key));
+            const style = textColorStyle(this.configuration.panelStyleFor(item.key), this.tone.current, this.isPill(item.key));
             item.apply(style, this.configuration.overrideFor(item.key).hidden, this.frameFor(item.key));
             this.remember(item);
         } catch (error) {

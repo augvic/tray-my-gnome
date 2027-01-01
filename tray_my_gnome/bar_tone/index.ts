@@ -3,12 +3,8 @@ import St from 'gi://St';
 
 import type { IconStyle } from '../configuration/index.js';
 
-/** Whether the top bar reads as light or dark. */
-export type Tone = 'light' | 'dark';
-
-/** How the top bar looks right now: light or dark, and the colors the theme paints it and its text in. */
+/** How the top bar looks right now: the colors the theme paints it and its text in. */
 export interface BarLook {
-    readonly tone: Tone;
     /** The bar's own color ("#rrggbb"), as seen over what is behind it. */
     readonly background: string;
     /** The color of the bar's text and symbolic icons ("#rrggbb"). */
@@ -45,40 +41,29 @@ const SHAPES_TINT = {
 } as const;
 
 /**
- * An icon's style in black and white: the icon in the color that stands
- * out on the bar, and, when it has a background (its owner's, like the
- * screen sharing pill, or one the user set), the icon in the bar's color
- * on a background of the other. "Follow the text color" does the same
- * with the theme's colors: the icon in the bar's text color, or, with a
- * background, the icon in the bar's color on a background of its text
- * color. Both keep the shapes drawn inside the icon. Without either the
- * style is kept as is; black and white wins when both are on.
+ * An icon's style when it follows the bar's text color: the icon in that
+ * color, or, when it has a background (its owner's, like the screen
+ * sharing pill, or one the user set), the icon in the bar's color on a
+ * background of its text color. The shapes drawn inside the icon are
+ * kept. With the option off the style is kept as is.
  */
-export function monochromeStyle<S extends Partial<IconStyle>>(style: S, look: BarLook, ownerBackground: boolean): S {
-    let ink: string, bar: string;
-    if (style.monochrome === true) {
-        ink = look.tone === 'light' ? BLACK : WHITE;
-        bar = look.tone === 'light' ? WHITE : BLACK;
-    } else if (style.followTextColor === true) {
-        ink = look.text;
-        bar = look.background;
-    } else {
+export function textColorStyle<S extends Partial<IconStyle>>(style: S, look: BarLook, ownerBackground: boolean): S {
+    if (style.followTextColor !== true)
         return style;
-    }
     const background = ownerBackground || (style.backgroundOpacity ?? 0) > 0;
     return {
         ...style,
         ...SHAPES_TINT,
-        tintColor: background ? bar : ink,
-        backgroundColor: ink,
+        tintColor: background ? look.background : look.text,
+        backgroundColor: look.text,
         backgroundOpacity: background ? 1 : 0,
     };
 }
 
 /**
- * BarTone — watches the top bar's own color (whatever the theme paints
- * it, not the system's light/dark preference) and tells listeners when
- * it turns from light to dark or back.
+ * BarTone — watches the colors the theme paints the top bar and its text
+ * in (not the system's light/dark preference) and tells listeners when
+ * either changes.
  */
 export class BarTone {
     private look: BarLook;
@@ -122,7 +107,7 @@ export class BarTone {
 
     private update(): void {
         const look = this.measure();
-        if (look.tone === this.look.tone && look.background === this.look.background && look.text === this.look.text)
+        if (look.background === this.look.background && look.text === this.look.text)
             return;
         this.look = look;
         for (const listener of this.listeners)
@@ -143,10 +128,9 @@ export class BarTone {
             // A see-through bar shows what is behind it: blended over the backdrop.
             background = this.over(color, backdrop);
         }
-        const tone = this.toneOf(background);
         const textNode = this.textSource()?.get_theme_node();
-        const text = textNode ? this.hex(this.rgba(textNode.get_foreground_color())) : tone === 'light' ? BLACK : WHITE;
-        return { tone, background: this.hex(background), text };
+        const text = textNode ? this.hex(this.rgba(textNode.get_foreground_color())) : this.isLight(background) ? BLACK : WHITE;
+        return { background: this.hex(background), text };
     }
 
     /** Where the bar's color is: the bar, or with islands the group of status icons, which carries it then. */
@@ -164,11 +148,11 @@ export class BarTone {
         return `#${channel(color.red)}${channel(color.green)}${channel(color.blue)}`;
     }
 
-    private toneOf(color: Rgba): Tone {
+    private isLight(color: Rgba): boolean {
         const linear = (channel: number): number =>
             channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
         const luminance = 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue);
-        return luminance > LIGHT_THRESHOLD ? 'light' : 'dark';
+        return luminance > LIGHT_THRESHOLD;
     }
 
     private over(top: Rgba, bottom: Rgba): Rgba {

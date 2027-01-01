@@ -66,7 +66,7 @@ export class StyleRows {
             ['backgroundColor', 'backgroundOpacity']);
         const groups = [
             group(_('Size and spacing'), '', ['iconSize', 'paddingHorizontal', 'paddingVertical', 'opacity']),
-            group('', '', ['monochrome', 'followTextColor']),
+            group('', '', ['followTextColor']),
             iconColor,
             backgroundColor,
         ];
@@ -74,14 +74,10 @@ export class StyleRows {
         const syncAll = (): void => {
             for (const bound of rows.values())
                 bound.sync();
-            // Black and white and the text color take the place of both color sections while on; they
-            // come back as they were. Black and white wins over the text color.
-            const monochrome = store.get('monochrome') === true;
+            // The text color takes the place of both color sections while on; they come back as they were.
             const followText = store.get('followTextColor') === true;
-            iconColor.set_sensitive(!monochrome && !followText);
-            backgroundColor.set_sensitive(!monochrome && !followText);
-            rows.get('followTextColor')?.row.set_sensitive(!monochrome);
-            rows.get('monochrome')?.row.set_sensitive(!followText || monochrome);
+            iconColor.set_sensitive(!followText);
+            backgroundColor.set_sensitive(!followText);
         };
         syncAll();
         const unwatch = store.watch(syncAll);
@@ -231,11 +227,6 @@ export class StyleRows {
             return { title: _('Color'), subtitle: '' };
         case 'backgroundOpacity':
             return { title: _('Opacity'), subtitle: _('0 keeps the icon’s own background, like the orange of screen sharing') };
-        case 'monochrome':
-            return {
-                title: _('Black and white'),
-                subtitle: _('White on a dark top bar, black on a light one, following the bar’s color. Icons with a background get the opposite color behind them. Takes the place of the icon and background colors below.'),
-            };
         case 'followTextColor':
             return {
                 title: _('Follow the system text color'),
